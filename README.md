@@ -11,6 +11,8 @@ affiliated with RetroAchievements.
 **[Download the latest APK](https://github.com/lipofefeyt/RetroCompanion/releases/latest)**
 (Android 7.0 or later; you need your own RetroAchievements Web API key).
 
+**[Watch the 24-second demo](https://lipofefeyt.github.io/RetroCompanion/#demo)**
+
 <p>
   <img src="docs/images/home.png" width="200" alt="Home: profile, Achievement of the Week and recently played games">
   <img src="docs/images/game-details.png" width="200" alt="Game details: unlocked achievements sorted by date, with rarity and share buttons">

@@ -16,6 +16,12 @@ notifications.
 
 <img src="images/share-card.png" width="480" style="max-width: 100%" alt="Share card for an unlocked achievement in Sonic Jam">
 
+## Demo
+
+<video src="media/demo.mp4" width="270" style="max-width: 100%" controls muted playsinline preload="metadata">
+  <a href="media/demo.mp4">Download the demo video (MP4)</a>
+</video>
+
 ## What it does
 
 - **Home:** recently played games, the last 7 days of unlocks and the Achievement of the Week.
