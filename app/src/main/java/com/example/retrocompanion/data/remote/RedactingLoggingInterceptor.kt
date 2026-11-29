@@ -8,9 +8,10 @@ import java.io.IOException
 
 /**
  * Logs only the method, a redacted URL, response code, and duration — never request/response
- * bodies or the raw `y` (API key) query parameter value. This intentionally does not delegate to
- * OkHttp's [okhttp3.logging.HttpLoggingInterceptor], which has no way to redact a query parameter
- * value (only header values via `redactHeader`).
+ * bodies or the raw values of the credential query parameters: `y` (API key), and `z` and `u`
+ * (username). This intentionally does not delegate to OkHttp's
+ * [okhttp3.logging.HttpLoggingInterceptor], which has no way to redact a query parameter value
+ * (only header values via `redactHeader`).
  */
 class RedactingLoggingInterceptor(
     private val logger: (String) -> Unit = { Log.d(TAG, it) }
@@ -39,12 +40,15 @@ class RedactingLoggingInterceptor(
         private const val TAG = "RetroAchievementsApi"
         private const val REDACTED_VALUE = "***REDACTED***"
 
-        /** Replaces the value of the `y` (API key) query parameter, if present, with a placeholder. */
+        private val CREDENTIAL_PARAMS = listOf("y", "z", "u")
+
+        /** Replaces the value of each credential query parameter that is present with a placeholder. */
         fun redact(url: HttpUrl): HttpUrl {
-            if (url.queryParameter("y") == null) return url
-            return url.newBuilder()
-                .setQueryParameter("y", REDACTED_VALUE)
-                .build()
+            val present = CREDENTIAL_PARAMS.filter { it in url.queryParameterNames }
+            if (present.isEmpty()) return url
+            val builder = url.newBuilder()
+            present.forEach { builder.setQueryParameter(it, REDACTED_VALUE) }
+            return builder.build()
         }
     }
 }
