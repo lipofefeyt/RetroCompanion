@@ -25,7 +25,8 @@ The bottom navigation has six tabs; Game Details is reached from them.
 - **Game Details** (`ui/gamedetails`) — box art, title, console, and the full achievement list with
   badges, earned/locked status, unlock dates, rarity (% of players), status filters and a rarity
   sort. The top bar has favorite (star), wishlist (bookmark) and, once the game is completed, a
-  share action; rare earned achievements (< 10% of players) have their own share button.
+  share action; every earned achievement has its own share button, and its card is labelled rare
+  when under 10% of players have earned it.
 
 Navigation (`ui/MainScreen.kt`) is a `NavHost` driven by `HomeViewModel`'s credentials state for the
 first-launch redirect. `MainActivity` also accepts a `GAME_ID` intent extra (set by unlock

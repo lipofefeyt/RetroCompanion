@@ -91,9 +91,9 @@ requirements; see the linked issues for full acceptance criteria.
 ## Share cards
 
 23. **Share as an image** ([#30](https://github.com/lipofefeyt/RetroCompanion/issues/30)) — Share a
-    completed game ("Mastered" if all hardcore, else "Completed") or an earned achievement under 10%
-    rarity as a PNG through a `FileProvider` limited to `cache/share_cards/`. Cards carry no
-    account details.
+    completed game ("Mastered" if all hardcore, else "Completed") or any earned achievement
+    (labelled rare under 10% rarity) as a PNG through a `FileProvider` limited to
+    `cache/share_cards/`. Cards carry no account details.
 
 ## Unlock notifications
 

@@ -152,7 +152,7 @@ class StatsViewModel @JvmOverloads constructor(
     }
 
     /**
-     * Loads unlock dates for the heatmap window in 30-day chunks. Chunks that ended long ago are
+     * Loads unlock dates for the heatmap window in 90-day chunks. Chunks that ended long ago are
      * read from the cache and never refetched; the recent ones are refetched, falling back to
      * their cached copy offline. If any chunk is unavailable the section errors rather than
      * showing a heatmap with a silent gap (which would also corrupt the streaks).

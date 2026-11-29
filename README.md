@@ -1,8 +1,56 @@
 # RetroCompanion
 
+[![CI](https://github.com/lipofefeyt/RetroCompanion/actions/workflows/ci.yml/badge.svg)](https://github.com/lipofefeyt/RetroCompanion/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/lipofefeyt/RetroCompanion)](https://github.com/lipofefeyt/RetroCompanion/releases/latest)
+
 An Android companion app for [RetroAchievements](https://retroachievements.org) that shows your
 recently played games, achievement progress, and recent unlocks, and adds a wishlist, streak
-tracking, share cards and unlock notifications.
+tracking, share cards and unlock notifications. Kotlin and Jetpack Compose. Unofficial, and not
+affiliated with RetroAchievements.
+
+**[Download the latest APK](https://github.com/lipofefeyt/RetroCompanion/releases/latest)**
+(Android 7.0 or later; you need your own RetroAchievements Web API key).
+
+<p>
+  <img src="docs/images/home.png" width="200" alt="Home: profile, Achievement of the Week and recently played games">
+  <img src="docs/images/game-details.png" width="200" alt="Game details: unlocked achievements sorted by date, with rarity and share buttons">
+  <img src="docs/images/stats.png" width="200" alt="Stats: streaks, a 26-week unlock heatmap and library totals">
+  <img src="docs/images/wishlist.png" width="200" alt="Library: the wishlist filter and import from RetroAchievements">
+</p>
+
+Share an earned achievement as an image:
+
+<img src="docs/images/share-card.png" width="420" alt="Share card for an unlocked achievement in Sonic Jam">
+
+## Engineering highlights
+
+- **Credentials encrypted on-device.** Tink AES-256-GCM with the keyset protected by Android
+  Keystore, excluded from backups, and an undecryptable value reads as "not signed in" instead of
+  crashing ([`CredentialsCipher.kt`](app/src/main/java/com/example/retrocompanion/data/local/CredentialsCipher.kt)).
+  The API takes the credentials as query parameters, so a custom OkHttp interceptor redacts them
+  from logs
+  ([`RedactingLoggingInterceptor.kt`](app/src/main/java/com/example/retrocompanion/data/remote/RedactingLoggingInterceptor.kt)).
+- **Living with an unpublished rate limit.** Identical in-flight requests are shared between screens
+  ([`RetroAchievementsRepository.kt`](app/src/main/java/com/example/retrocompanion/data/repository/RetroAchievementsRepository.kt)).
+  The activity heatmap fetches history in 90-day chunks, one at a time, backs off when limited and
+  never refetches settled chunks
+  ([`StatsViewModel.kt`](app/src/main/java/com/example/retrocompanion/ui/stats/StatsViewModel.kt)).
+- **Stale-while-revalidate caching.** Saved data shows immediately, marked as stale, while a fresh
+  copy loads, and remains available offline
+  ([`ResponseCache.kt`](app/src/main/java/com/example/retrocompanion/data/local/ResponseCache.kt)).
+- **Background notifications without repeats.** A WorkManager job makes one request per run; the
+  dedup logic is free of Android types and unit tested, and state is saved only after notifying, so
+  a failure retries rather than losing an unlock
+  ([`data/polling`](app/src/main/java/com/example/retrocompanion/data/polling)).
+- **A release-only crash, fixed.** The 1.0 APK crashed on launch: R8 renamed Kotlin standard
+  library classes that AndroidX classes extend, and stripped a constructor WorkManager loads by
+  reflection. Narrowing the R8 scope and adding a keep rule fixed it. CI builds with R8 but could
+  not catch a runtime failure like this, so release builds are also checked on a device
+  ([`build.gradle.kts`](app/build.gradle.kts), [`rules.keep`](app/src/main/keepRules/rules.keep),
+  [checklist](RELEASING.md#testing-the-minified-build)).
+- **Tested and automated.** Over 200 JVM unit tests; CI runs them with lint and debug and release
+  builds. Pushing a version tag publishes a signed APK and App Bundle with checksums
+  ([`release.yml`](.github/workflows/release.yml)).
 
 ## Features
 
@@ -13,7 +61,7 @@ tracking, share cards and unlock notifications.
 - **Stats** — totals, per-console averages, games closest to mastery, daily unlock streaks and a
   26-week heatmap.
 - **Game Details** — full achievement list with rarity, filters and sorting; share a completed game
-  or a rare achievement as an image card.
+  or any earned achievement as an image card.
 - **Unlock notifications** — optional, off by default; checks about every 15 minutes in the
   background and notifies on new unlocks (a notification can arrive up to ~15 minutes after the
   unlock).
