@@ -4,11 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,6 +37,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -215,50 +216,60 @@ private fun ActivityCard(activity: UnlockActivity, modifier: Modifier = Modifier
 private fun daysLabel(days: Int): String = if (days == 1) "1 day" else "$days days"
 
 @Composable
-private fun UnlockHeatmap(weeks: List<HeatmapWeek>, modifier: Modifier = Modifier) {
+internal fun UnlockHeatmap(weeks: List<HeatmapWeek>, modifier: Modifier = Modifier) {
+    if (weeks.isEmpty()) return
     val dateFormat = remember {
         SimpleDateFormat("MMM d", Locale.getDefault()).apply { timeZone = TimeZone.getTimeZone("UTC") }
     }
     val primary = MaterialTheme.colorScheme.primary
     val empty = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
-    Row(
+    BoxWithConstraints(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
+        contentAlignment = Alignment.TopCenter
     ) {
-        weeks.forEach { week ->
-            val label = dateFormat.format(Date(week.startEpochDay * 86_400_000L))
-            val description = when (week.totalUnlocks) {
-                0 -> "Week of $label: no unlocks"
-                1 -> "Week of $label: 1 unlock on 1 day"
-                else -> "Week of $label: ${week.totalUnlocks} unlocks on ${week.activeDays} days"
-            }
-            // One TalkBack stop per week instead of seven unlabeled squares.
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics(mergeDescendants = true) { contentDescription = description },
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                week.days.forEach { day ->
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(1f)
-                            .clearAndSetSemantics { }
-                            .background(
-                                color = when {
-                                    day == null -> Color.Transparent
-                                    day.level == 0 -> empty
-                                    else -> primary.copy(alpha = 0.25f + 0.2f * (day.level - 1))
-                                },
-                                shape = RoundedCornerShape(2.dp)
-                            )
-                    )
+        // Every cell gets the same whole number of pixels. Sharing the width by weight hands the
+        // leftover pixels to some columns only, which makes their rows drift out of line.
+        val cellSize = with(LocalDensity.current) {
+            val gaps = HEATMAP_GAP.roundToPx() * (weeks.size - 1)
+            ((constraints.maxWidth - gaps) / weeks.size).coerceAtLeast(0).toDp()
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(HEATMAP_GAP)) {
+            weeks.forEach { week ->
+                val label = dateFormat.format(Date(week.startEpochDay * 86_400_000L))
+                val description = when (week.totalUnlocks) {
+                    0 -> "Week of $label: no unlocks"
+                    1 -> "Week of $label: 1 unlock on 1 day"
+                    else -> "Week of $label: ${week.totalUnlocks} unlocks on ${week.activeDays} days"
+                }
+                // One TalkBack stop per week instead of seven unlabeled squares.
+                Column(
+                    modifier = Modifier.semantics(mergeDescendants = true) {
+                        contentDescription = description
+                    },
+                    verticalArrangement = Arrangement.spacedBy(HEATMAP_GAP)
+                ) {
+                    week.days.forEach { day ->
+                        Box(
+                            modifier = Modifier
+                                .size(cellSize)
+                                .clearAndSetSemantics { }
+                                .background(
+                                    color = when {
+                                        day == null -> Color.Transparent
+                                        day.level == 0 -> empty
+                                        else -> primary.copy(alpha = 0.25f + 0.2f * (day.level - 1))
+                                    },
+                                    shape = RoundedCornerShape(2.dp)
+                                )
+                        )
+                    }
                 }
             }
         }
     }
 }
+
+private val HEATMAP_GAP = 2.dp
 
 private fun LazyListScope.libraryStatsSection(
     state: SectionState<LibraryStats>,
