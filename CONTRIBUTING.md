@@ -19,7 +19,8 @@ the same license.
 
 ## Building and testing
 ```
-./gradlew testDebugUnitTest lintDebug
+./gradlew ktlintCheck testDebugUnitTest lintDebug
+./gradlew ktlintFormat         # fixes most style problems; CI fails on ktlintCheck
 ./gradlew bundleRelease        # exercises R8; run it for dependency or serialisation changes
 ```
 On WSL with the SDK on Windows, use `cmd.exe /c "gradlew.bat <task> --console=plain"` from the
