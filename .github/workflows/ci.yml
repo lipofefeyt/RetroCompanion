@@ -29,8 +29,9 @@ jobs:
       - name: Check code style
         run: ./gradlew ktlintCheck --console=plain
 
-      - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --console=plain
+      # Kover instruments the same test run, so coverage reports cost no extra test pass.
+      - name: Run unit tests and build coverage report
+        run: ./gradlew testDebugUnitTest koverHtmlReport koverXmlReport --console=plain
 
       - name: Run lint
         run: ./gradlew lintDebug --console=plain
@@ -49,6 +50,14 @@ jobs:
         with:
           name: unit-test-report
           path: app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: ignore
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: app/build/reports/kover
           if-no-files-found: ignore
 
       - name: Upload lint report

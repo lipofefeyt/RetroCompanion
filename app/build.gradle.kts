@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ktlint)
+    alias(libs.plugins.kover)
 }
 
 // Release signing comes from a git-ignored keystore.properties (see keystore.properties.example and
