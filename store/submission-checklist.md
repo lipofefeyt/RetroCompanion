@@ -4,10 +4,10 @@ Steps only the account owner can do are marked **(you)**. Never put the API key,
 password in this repo; the Play "App access" form is where a test account goes.
 
 ## Already done
-- Application ID `io.github.lipofefeyt.retrocompanion`, `versionCode 2` / `versionName 1.0.1`,
+- Application ID `io.github.lipofefeyt.retrocompanion`, `versionCode 3` / `versionName 1.0.2`,
   `targetSdk 37`.
-- Signed AAB built by the Release workflow and attached to the GitHub release `v1.0.1`
-  (`RetroCompanion-v1.0.1.aab`, with `SHA256SUMS.txt`).
+- Signed AAB built by the Release workflow and attached to the GitHub release `v1.0.2`
+  (`RetroCompanion-v1.0.2.aab`, with `SHA256SUMS.txt`).
 - Privacy policy live at <https://lipofefeyt.github.io/RetroCompanion/privacy>.
 - Listing text (`listing.md`) and Data safety answers (`data-safety.md`) drafted and matched to the
   current app.
@@ -31,7 +31,7 @@ password in this repo; the Play "App access" form is where a test account goes.
 3. App content: privacy policy URL, ads (no), app access (supply a test username and key here),
    content rating questionnaire, target audience 13+ (not for children), Data safety form from
    `data-safety.md`, and the government/financial/health declarations (none apply).
-4. Upload `RetroCompanion-v1.0.1.aab` (or a fresh `./gradlew bundleRelease`) to **Internal testing**
+4. Upload `RetroCompanion-v1.0.2.aab` (or a fresh `./gradlew bundleRelease`) to **Internal testing**
    first, add yourself as a tester and install from the Play link.
 5. Promote to closed or production when the account's requirements allow.
 
