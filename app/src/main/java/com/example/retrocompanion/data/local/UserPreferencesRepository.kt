@@ -35,9 +35,14 @@ fun decodeCredentials(
 }
 
 class UserPreferencesRepository(
-    private val context: Context,
-    private val cipher: CredentialsCipher = AndroidKeystoreCredentialsCipherFactory.create(context),
+    private val dataStore: DataStore<Preferences>,
+    private val cipher: CredentialsCipher,
 ) : UserCredentialsSource {
+    constructor(
+        context: Context,
+        cipher: CredentialsCipher = AndroidKeystoreCredentialsCipherFactory.create(context),
+    ) : this(context.dataStore, cipher)
+
     private object PreferencesKeys {
         val USERNAME = stringPreferencesKey("ra_username_enc")
         val API_KEY = stringPreferencesKey("ra_api_key_enc")
@@ -47,7 +52,7 @@ class UserPreferencesRepository(
     }
 
     override val userCredentialsFlow: Flow<UserCredentials> =
-        context.dataStore.data
+        dataStore.data
             .map { preferences ->
                 decodeCredentials(
                     encryptedUsername = preferences[PreferencesKeys.USERNAME],
@@ -57,7 +62,7 @@ class UserPreferencesRepository(
             }
 
     override val favoriteGameIdsFlow: Flow<Set<Int>> =
-        context.dataStore.data
+        dataStore.data
             .map { preferences ->
                 preferences[PreferencesKeys.PINNED_GAME_IDS]
                     ?.mapNotNull { it.toIntOrNull() }
@@ -69,14 +74,14 @@ class UserPreferencesRepository(
         username: String,
         apiKey: String,
     ) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             preferences[PreferencesKeys.USERNAME] = cipher.encrypt(username.trim())
             preferences[PreferencesKeys.API_KEY] = cipher.encrypt(apiKey.trim())
         }
     }
 
     override suspend fun clearCredentials() {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             preferences.remove(PreferencesKeys.USERNAME)
             preferences.remove(PreferencesKeys.API_KEY)
             preferences.remove(PreferencesKeys.PINNED_GAME_IDS)
@@ -85,7 +90,7 @@ class UserPreferencesRepository(
     }
 
     override val themeModeFlow: Flow<ThemeMode> =
-        context.dataStore.data
+        dataStore.data
             .map { preferences ->
                 preferences[PreferencesKeys.THEME_MODE]?.let { stored ->
                     runCatching { ThemeMode.valueOf(stored) }.getOrNull()
@@ -93,23 +98,23 @@ class UserPreferencesRepository(
             }
 
     override suspend fun setThemeMode(mode: ThemeMode) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             preferences[PreferencesKeys.THEME_MODE] = mode.name
         }
     }
 
     override val unlockNotificationsEnabledFlow: Flow<Boolean> =
-        context.dataStore.data
+        dataStore.data
             .map { preferences -> preferences[PreferencesKeys.UNLOCK_NOTIFICATIONS] ?: false }
 
     override suspend fun setUnlockNotificationsEnabled(enabled: Boolean) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             preferences[PreferencesKeys.UNLOCK_NOTIFICATIONS] = enabled
         }
     }
 
     override suspend fun toggleFavoriteGame(gameId: Int) {
-        context.dataStore.edit { preferences ->
+        dataStore.edit { preferences ->
             val current = preferences[PreferencesKeys.PINNED_GAME_IDS].orEmpty().toMutableSet()
             val idString = gameId.toString()
             if (current.contains(idString)) {

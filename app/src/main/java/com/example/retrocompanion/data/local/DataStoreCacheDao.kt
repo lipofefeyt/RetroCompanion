@@ -19,11 +19,13 @@ private val Context.responseCacheDataStore: DataStore<Preferences> by preference
  * credentials, rather than adding a new database engine just for this.
  */
 class DataStoreCacheDao(
-    private val context: Context,
+    private val dataStore: DataStore<Preferences>,
     private val gson: Gson = Gson(),
 ) : CacheDao {
+    constructor(context: Context, gson: Gson = Gson()) : this(context.responseCacheDataStore, gson)
+
     override suspend fun get(key: String): CacheEntryEntity? {
-        val stored = context.responseCacheDataStore.data.first()[stringPreferencesKey(key)] ?: return null
+        val stored = dataStore.data.first()[stringPreferencesKey(key)] ?: return null
         return try {
             gson.fromJson(stored, CacheEntryEntity::class.java)
         } catch (_: Exception) {
@@ -32,19 +34,19 @@ class DataStoreCacheDao(
     }
 
     override suspend fun upsert(entry: CacheEntryEntity) {
-        context.responseCacheDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             prefs[stringPreferencesKey(entry.cacheKey)] = gson.toJson(entry)
         }
     }
 
     override suspend fun clearForUser(usernamePrefix: String) {
-        context.responseCacheDataStore.edit { prefs ->
+        dataStore.edit { prefs ->
             val keysToRemove = prefs.asMap().keys.filter { it.name.startsWith(usernamePrefix) }
             keysToRemove.forEach { prefs.remove(it) }
         }
     }
 
     override suspend fun clearAll() {
-        context.responseCacheDataStore.edit { it.clear() }
+        dataStore.edit { it.clear() }
     }
 }
