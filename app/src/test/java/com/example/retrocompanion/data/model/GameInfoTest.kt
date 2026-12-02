@@ -5,7 +5,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class GameInfoTest {
-
     @Test
     fun `rarityPercent is null when the player count is unknown`() {
         val gameInfo = GameInfo(numDistinctPlayersCasual = 0)

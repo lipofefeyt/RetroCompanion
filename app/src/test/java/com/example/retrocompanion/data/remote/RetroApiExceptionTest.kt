@@ -4,7 +4,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RetroApiExceptionTest {
-
     @Test
     fun `maps 401 and 419 to InvalidApiKey`() {
         assertTrue(RetroApiException.fromHttpStatus(401) is RetroApiException.InvalidApiKey)

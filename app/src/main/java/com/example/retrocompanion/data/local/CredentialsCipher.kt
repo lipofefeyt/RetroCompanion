@@ -14,12 +14,14 @@ import java.security.GeneralSecurityException
  */
 interface CredentialsCipher {
     fun encrypt(plaintext: String): String
+
     fun decrypt(ciphertext: String): String?
 }
 
 /** Pure-JVM AEAD encode/decode logic, independent of how [aead]'s key material is protected. */
-class AeadCredentialsCipher(private val aead: Aead) : CredentialsCipher {
-
+class AeadCredentialsCipher(
+    private val aead: Aead,
+) : CredentialsCipher {
     override fun encrypt(plaintext: String): String {
         val ciphertext = aead.encrypt(plaintext.toByteArray(Charsets.UTF_8), ASSOCIATED_DATA)
         return ciphertext.toHex()
@@ -62,19 +64,20 @@ class AeadCredentialsCipher(private val aead: Aead) : CredentialsCipher {
  * file (separate from the credential DataStore), which is excluded from Android backups.
  */
 object AndroidKeystoreCredentialsCipherFactory {
-
     private const val MASTER_KEY_URI = "android-keystore://retro_companion_credentials_master_key"
     private const val KEYSET_PREF_FILE_NAME = "retro_companion_credentials_keyset"
     private const val KEYSET_NAME = "retro_companion_credentials_keyset_handle"
 
     fun create(context: Context): CredentialsCipher {
         AeadConfig.register()
-        val keysetHandle = AndroidKeysetManager.Builder()
-            .withSharedPref(context, KEYSET_NAME, KEYSET_PREF_FILE_NAME)
-            .withKeyTemplate(KeyTemplates.get("AES256_GCM"))
-            .withMasterKeyUri(MASTER_KEY_URI)
-            .build()
-            .keysetHandle
+        val keysetHandle =
+            AndroidKeysetManager
+                .Builder()
+                .withSharedPref(context, KEYSET_NAME, KEYSET_PREF_FILE_NAME)
+                .withKeyTemplate(KeyTemplates.get("AES256_GCM"))
+                .withMasterKeyUri(MASTER_KEY_URI)
+                .build()
+                .keysetHandle
         return AeadCredentialsCipher(keysetHandle.getPrimitive(Aead::class.java))
     }
 }

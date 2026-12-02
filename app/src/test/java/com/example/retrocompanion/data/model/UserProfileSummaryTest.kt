@@ -5,12 +5,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class UserProfileSummaryTest {
-
     private val gson = Gson()
 
     @Test
     fun `parses user profile summary correctly from json`() {
-        val json = """
+        val json =
+            """
             {
                 "User": "RetroPlayer",
                 "TotalPoints": 15420,
@@ -19,7 +19,7 @@ class UserProfileSummaryTest {
                 "UserPic": "/UserPic/RetroPlayer.png",
                 "Motto": "Gotta catch em all!"
             }
-        """.trimIndent()
+            """.trimIndent()
 
         val summary = gson.fromJson(json, UserProfileSummary::class.java)
 

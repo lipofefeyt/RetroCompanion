@@ -34,29 +34,33 @@ fun encodeWishlist(entries: List<WishlistEntry>): String = gson.toJson(entries, 
  * Appends the [incoming] games that aren't already in [existing] (ignoring repeats within
  * [incoming] too and entries without a game id). Never removes or reorders existing entries.
  */
-fun mergeWishlist(existing: List<WishlistEntry>, incoming: List<WishlistEntry>): Pair<List<WishlistEntry>, Int> {
+fun mergeWishlist(
+    existing: List<WishlistEntry>,
+    incoming: List<WishlistEntry>,
+): Pair<List<WishlistEntry>, Int> {
     val knownIds = existing.mapTo(HashSet()) { it.gameId }
     val additions = incoming.filter { it.gameId > 0 && knownIds.add(it.gameId) }
     return (existing + additions) to additions.size
 }
 
 class DataStoreWishlistRepository(
-    private val dataStore: DataStore<Preferences>
+    private val dataStore: DataStore<Preferences>,
 ) : WishlistSource {
-
     constructor(context: Context) : this(context.applicationContext.wishlistDataStore)
 
-    override val wishlistFlow: Flow<List<WishlistEntry>> = dataStore.data
-        .map { preferences -> decodeWishlist(preferences[wishlistKey]) }
+    override val wishlistFlow: Flow<List<WishlistEntry>> =
+        dataStore.data
+            .map { preferences -> decodeWishlist(preferences[wishlistKey]) }
 
     override suspend fun toggle(entry: WishlistEntry) {
         dataStore.edit { preferences ->
             val current = decodeWishlist(preferences[wishlistKey])
-            val updated = if (current.any { it.gameId == entry.gameId }) {
-                current.filterNot { it.gameId == entry.gameId }
-            } else {
-                listOf(entry) + current
-            }
+            val updated =
+                if (current.any { it.gameId == entry.gameId }) {
+                    current.filterNot { it.gameId == entry.gameId }
+                } else {
+                    listOf(entry) + current
+                }
             preferences[wishlistKey] = encodeWishlist(updated)
         }
     }

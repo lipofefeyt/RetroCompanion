@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class RelativeTimeTest {
-
     @Test
     fun `under a minute is Just now`() {
         assertEquals("Just now", formatRelativeTime(timestampMillis = 0, nowMillis = 30_000))

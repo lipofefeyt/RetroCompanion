@@ -32,7 +32,6 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeViewModelTest {
-
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
@@ -41,114 +40,140 @@ class HomeViewModelTest {
     private fun emptyCache() = ResponseCache(FakeCacheDao())
 
     @Test
-    fun `missing credentials sets status to Missing`() = runTest(mainDispatcherRule.dispatcher) {
-        val viewModel = HomeViewModel(
-            Application(),
-            FakeUserCredentialsSource(UserCredentials()),
-            RetroAchievementsRepository(FakeRetroAchievementsApi()),
-            emptyCache()
-        )
+    fun `missing credentials sets status to Missing`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val viewModel =
+                HomeViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(UserCredentials()),
+                    RetroAchievementsRepository(FakeRetroAchievementsApi()),
+                    emptyCache(),
+                )
 
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        assertEquals(CredentialsStatus.Missing, viewModel.uiState.value.credentialsStatus)
-    }
-
-    @Test
-    fun `valid credentials load both sections successfully`() = runTest(mainDispatcherRule.dispatcher) {
-        val games = listOf(RecentlyPlayedGame(gameId = 1, title = "Sample Game"))
-        val unlocks = listOf(RecentUnlock(achievementId = 1, title = "Sample Achievement"))
-        val api = FakeRetroAchievementsApi(
-            recentlyPlayedGamesResult = { games },
-            recentAchievementsResult = { unlocks }
-        )
-        val viewModel = HomeViewModel(
-            Application(),
-            FakeUserCredentialsSource(sampleCredentials),
-            RetroAchievementsRepository(api),
-            emptyCache()
-        )
-
-        advanceUntilIdle()
-
-        val state = viewModel.uiState.value
-        assertEquals(CredentialsStatus.Present, state.credentialsStatus)
-        assertEquals("sample_user", state.username)
-        assertEquals(SectionState.Success(games), state.recentlyPlayed)
-        assertEquals(SectionState.Success(unlocks), state.recentUnlocks)
-    }
+            assertEquals(CredentialsStatus.Missing, viewModel.uiState.value.credentialsStatus)
+        }
 
     @Test
-    fun `one section failing does not affect the other`() = runTest(mainDispatcherRule.dispatcher) {
-        val unlocks = listOf(RecentUnlock(achievementId = 1, title = "Sample Achievement"))
-        val api = FakeRetroAchievementsApi(
-            recentlyPlayedGamesResult = { throw httpException(401) },
-            recentAchievementsResult = { unlocks }
-        )
-        val viewModel = HomeViewModel(
-            Application(),
-            FakeUserCredentialsSource(sampleCredentials),
-            RetroAchievementsRepository(api),
-            emptyCache()
-        )
+    fun `valid credentials load both sections successfully`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val games = listOf(RecentlyPlayedGame(gameId = 1, title = "Sample Game"))
+            val unlocks = listOf(RecentUnlock(achievementId = 1, title = "Sample Achievement"))
+            val api =
+                FakeRetroAchievementsApi(
+                    recentlyPlayedGamesResult = { games },
+                    recentAchievementsResult = { unlocks },
+                )
+            val viewModel =
+                HomeViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    emptyCache(),
+                )
 
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        val state = viewModel.uiState.value
-        val recentlyPlayedState = state.recentlyPlayed
-        assertTrue(recentlyPlayedState is SectionState.Error)
-        assertTrue((recentlyPlayedState as SectionState.Error).isInvalidApiKey)
-        assertEquals(SectionState.Success(unlocks), state.recentUnlocks)
-    }
-
-    @Test
-    fun `retryRecentlyPlayed only reloads that section`() = runTest(mainDispatcherRule.dispatcher) {
-        var recentlyPlayedCalls = 0
-        var recentUnlocksCalls = 0
-        val api = FakeRetroAchievementsApi(
-            recentlyPlayedGamesResult = { recentlyPlayedCalls++; emptyList() },
-            recentAchievementsResult = { recentUnlocksCalls++; emptyList() }
-        )
-        val viewModel = HomeViewModel(
-            Application(),
-            FakeUserCredentialsSource(sampleCredentials),
-            RetroAchievementsRepository(api),
-            emptyCache()
-        )
-        advanceUntilIdle()
-        assertEquals(1, recentlyPlayedCalls)
-        assertEquals(1, recentUnlocksCalls)
-
-        viewModel.retryRecentlyPlayed()
-        advanceUntilIdle()
-
-        assertEquals(2, recentlyPlayedCalls)
-        assertEquals(1, recentUnlocksCalls)
-    }
+            val state = viewModel.uiState.value
+            assertEquals(CredentialsStatus.Present, state.credentialsStatus)
+            assertEquals("sample_user", state.username)
+            assertEquals(SectionState.Success(games), state.recentlyPlayed)
+            assertEquals(SectionState.Success(unlocks), state.recentUnlocks)
+        }
 
     @Test
-    fun `refresh reloads both sections and ends with isRefreshing false`() = runTest(mainDispatcherRule.dispatcher) {
-        var recentlyPlayedCalls = 0
-        var recentUnlocksCalls = 0
-        val api = FakeRetroAchievementsApi(
-            recentlyPlayedGamesResult = { recentlyPlayedCalls++; emptyList() },
-            recentAchievementsResult = { recentUnlocksCalls++; emptyList() }
-        )
-        val viewModel = HomeViewModel(
-            Application(),
-            FakeUserCredentialsSource(sampleCredentials),
-            RetroAchievementsRepository(api),
-            emptyCache()
-        )
-        advanceUntilIdle()
+    fun `one section failing does not affect the other`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val unlocks = listOf(RecentUnlock(achievementId = 1, title = "Sample Achievement"))
+            val api =
+                FakeRetroAchievementsApi(
+                    recentlyPlayedGamesResult = { throw httpException(401) },
+                    recentAchievementsResult = { unlocks },
+                )
+            val viewModel =
+                HomeViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    emptyCache(),
+                )
 
-        viewModel.refresh()
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        assertEquals(2, recentlyPlayedCalls)
-        assertEquals(2, recentUnlocksCalls)
-        assertFalse(viewModel.uiState.value.isRefreshing)
-    }
+            val state = viewModel.uiState.value
+            val recentlyPlayedState = state.recentlyPlayed
+            assertTrue(recentlyPlayedState is SectionState.Error)
+            assertTrue((recentlyPlayedState as SectionState.Error).isInvalidApiKey)
+            assertEquals(SectionState.Success(unlocks), state.recentUnlocks)
+        }
+
+    @Test
+    fun `retryRecentlyPlayed only reloads that section`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            var recentlyPlayedCalls = 0
+            var recentUnlocksCalls = 0
+            val api =
+                FakeRetroAchievementsApi(
+                    recentlyPlayedGamesResult = {
+                        recentlyPlayedCalls++
+                        emptyList()
+                    },
+                    recentAchievementsResult = {
+                        recentUnlocksCalls++
+                        emptyList()
+                    },
+                )
+            val viewModel =
+                HomeViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    emptyCache(),
+                )
+            advanceUntilIdle()
+            assertEquals(1, recentlyPlayedCalls)
+            assertEquals(1, recentUnlocksCalls)
+
+            viewModel.retryRecentlyPlayed()
+            advanceUntilIdle()
+
+            assertEquals(2, recentlyPlayedCalls)
+            assertEquals(1, recentUnlocksCalls)
+        }
+
+    @Test
+    fun `refresh reloads both sections and ends with isRefreshing false`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            var recentlyPlayedCalls = 0
+            var recentUnlocksCalls = 0
+            val api =
+                FakeRetroAchievementsApi(
+                    recentlyPlayedGamesResult = {
+                        recentlyPlayedCalls++
+                        emptyList()
+                    },
+                    recentAchievementsResult = {
+                        recentUnlocksCalls++
+                        emptyList()
+                    },
+                )
+            val viewModel =
+                HomeViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    emptyCache(),
+                )
+            advanceUntilIdle()
+
+            viewModel.refresh()
+            advanceUntilIdle()
+
+            assertEquals(2, recentlyPlayedCalls)
+            assertEquals(2, recentUnlocksCalls)
+            assertFalse(viewModel.uiState.value.isRefreshing)
+        }
 
     @Test
     fun `cached data is shown immediately as stale while the network call is still in flight`() =
@@ -159,15 +184,20 @@ class HomeViewModelTest {
             cache.write(CacheKeys.recentlyPlayed(sampleCredentials.username), cachedGames)
 
             val networkGate = CompletableDeferred<Unit>()
-            val api = FakeRetroAchievementsApi(
-                recentlyPlayedGamesResult = { networkGate.await(); freshGames }
-            )
-            val viewModel = HomeViewModel(
-                Application(),
-                FakeUserCredentialsSource(sampleCredentials),
-                RetroAchievementsRepository(api),
-                cache
-            )
+            val api =
+                FakeRetroAchievementsApi(
+                    recentlyPlayedGamesResult = {
+                        networkGate.await()
+                        freshGames
+                    },
+                )
+            val viewModel =
+                HomeViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    cache,
+                )
 
             runCurrent()
 
@@ -186,105 +216,118 @@ class HomeViewModelTest {
         }
 
     @Test
-    fun `network failure keeps showing cached data instead of erroring`() = runTest(mainDispatcherRule.dispatcher) {
-        val cachedGames = listOf(RecentlyPlayedGame(gameId = 1, title = "Cached Game"))
-        val cache = emptyCache()
-        cache.write(CacheKeys.recentlyPlayed(sampleCredentials.username), cachedGames)
-        val api = FakeRetroAchievementsApi(recentlyPlayedGamesResult = { throw httpException(500) })
-        val viewModel = HomeViewModel(
-            Application(),
-            FakeUserCredentialsSource(sampleCredentials),
-            RetroAchievementsRepository(api),
-            cache
-        )
+    fun `network failure keeps showing cached data instead of erroring`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val cachedGames = listOf(RecentlyPlayedGame(gameId = 1, title = "Cached Game"))
+            val cache = emptyCache()
+            cache.write(CacheKeys.recentlyPlayed(sampleCredentials.username), cachedGames)
+            val api = FakeRetroAchievementsApi(recentlyPlayedGamesResult = { throw httpException(500) })
+            val viewModel =
+                HomeViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    cache,
+                )
 
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        val state = viewModel.uiState.value.recentlyPlayed
-        assertTrue(state is SectionState.Success)
-        assertTrue((state as SectionState.Success).isStale)
-        assertEquals(cachedGames, state.data)
-    }
-
-    @Test
-    fun `successful fetch writes fresh data to the cache`() = runTest(mainDispatcherRule.dispatcher) {
-        val freshGames = listOf(RecentlyPlayedGame(gameId = 9, title = "Fresh Game"))
-        val cacheDao = FakeCacheDao()
-        val cache = ResponseCache(cacheDao)
-        val api = FakeRetroAchievementsApi(recentlyPlayedGamesResult = { freshGames })
-        val viewModel = HomeViewModel(
-            Application(),
-            FakeUserCredentialsSource(sampleCredentials),
-            RetroAchievementsRepository(api),
-            cache
-        )
-
-        advanceUntilIdle()
-
-        assertNotNull(cacheDao.get(CacheKeys.recentlyPlayed(sampleCredentials.username)))
-    }
+            val state = viewModel.uiState.value.recentlyPlayed
+            assertTrue(state is SectionState.Success)
+            assertTrue((state as SectionState.Success).isStale)
+            assertEquals(cachedGames, state.data)
+        }
 
     @Test
-    fun `unlocks search query filters recent unlocks by title, case-insensitively`() = runTest(mainDispatcherRule.dispatcher) {
-        val unlocks = listOf(
-            RecentUnlock(achievementId = 1, title = "Sonic Speedster"),
-            RecentUnlock(achievementId = 2, title = "Final Boss Down"),
-            RecentUnlock(achievementId = 3, title = "Sonic Collector")
-        )
-        val api = FakeRetroAchievementsApi(recentAchievementsResult = { unlocks })
-        val viewModel = HomeViewModel(
-            Application(),
-            FakeUserCredentialsSource(sampleCredentials),
-            RetroAchievementsRepository(api),
-            emptyCache()
-        )
-        advanceUntilIdle()
+    fun `successful fetch writes fresh data to the cache`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val freshGames = listOf(RecentlyPlayedGame(gameId = 9, title = "Fresh Game"))
+            val cacheDao = FakeCacheDao()
+            val cache = ResponseCache(cacheDao)
+            val api = FakeRetroAchievementsApi(recentlyPlayedGamesResult = { freshGames })
+            val viewModel =
+                HomeViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    cache,
+                )
 
-        viewModel.onUnlocksSearchQueryChanged("sonic")
+            advanceUntilIdle()
 
-        assertEquals(
-            listOf("Sonic Speedster", "Sonic Collector"),
-            viewModel.uiState.value.filteredRecentUnlocks.map { it.title }
-        )
-    }
-
-    private fun aotwResponse() = AchievementOfTheWeekResponse(
-        achievement = AotwAchievement(id = 9001, title = "Sample Weekly Challenge", points = 25),
-        game = AotwNamed(id = 4242, title = "Sample Quest Adventure"),
-        totalPlayers = 400,
-        unlocksCount = 100
-    )
+            assertNotNull(cacheDao.get(CacheKeys.recentlyPlayed(sampleCredentials.username)))
+        }
 
     @Test
-    fun `achievement of the week loads into its own section`() = runTest(mainDispatcherRule.dispatcher) {
-        val api = FakeRetroAchievementsApi(achievementOfTheWeekResult = { aotwResponse() })
-        val viewModel = HomeViewModel(
-            Application(),
-            FakeUserCredentialsSource(sampleCredentials),
-            RetroAchievementsRepository(api),
-            emptyCache()
+    fun `unlocks search query filters recent unlocks by title, case-insensitively`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val unlocks =
+                listOf(
+                    RecentUnlock(achievementId = 1, title = "Sonic Speedster"),
+                    RecentUnlock(achievementId = 2, title = "Final Boss Down"),
+                    RecentUnlock(achievementId = 3, title = "Sonic Collector"),
+                )
+            val api = FakeRetroAchievementsApi(recentAchievementsResult = { unlocks })
+            val viewModel =
+                HomeViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    emptyCache(),
+                )
+            advanceUntilIdle()
+
+            viewModel.onUnlocksSearchQueryChanged("sonic")
+
+            assertEquals(
+                listOf("Sonic Speedster", "Sonic Collector"),
+                viewModel.uiState.value.filteredRecentUnlocks
+                    .map { it.title },
+            )
+        }
+
+    private fun aotwResponse() =
+        AchievementOfTheWeekResponse(
+            achievement = AotwAchievement(id = 9001, title = "Sample Weekly Challenge", points = 25),
+            game = AotwNamed(id = 4242, title = "Sample Quest Adventure"),
+            totalPlayers = 400,
+            unlocksCount = 100,
         )
 
-        advanceUntilIdle()
+    @Test
+    fun `achievement of the week loads into its own section`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val api = FakeRetroAchievementsApi(achievementOfTheWeekResult = { aotwResponse() })
+            val viewModel =
+                HomeViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    emptyCache(),
+                )
 
-        val state = viewModel.uiState.value.achievementOfTheWeek as SectionState.Success
-        assertEquals(9001, state.data.achievementId)
-        assertEquals(4242, state.data.gameId)
-    }
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value.achievementOfTheWeek as SectionState.Success
+            assertEquals(9001, state.data.achievementId)
+            assertEquals(4242, state.data.gameId)
+        }
 
     @Test
     fun `achievement of the week failing does not affect the other Home sections`() =
         runTest(mainDispatcherRule.dispatcher) {
-            val api = FakeRetroAchievementsApi(
-                recentlyPlayedGamesResult = { listOf(RecentlyPlayedGame(gameId = 1, title = "Sample Game")) },
-                achievementOfTheWeekResult = { throw httpException(500) }
-            )
-            val viewModel = HomeViewModel(
-                Application(),
-                FakeUserCredentialsSource(sampleCredentials),
-                RetroAchievementsRepository(api),
-                emptyCache()
-            )
+            val api =
+                FakeRetroAchievementsApi(
+                    recentlyPlayedGamesResult = { listOf(RecentlyPlayedGame(gameId = 1, title = "Sample Game")) },
+                    achievementOfTheWeekResult = { throw httpException(500) },
+                )
+            val viewModel =
+                HomeViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    emptyCache(),
+                )
 
             advanceUntilIdle()
 
@@ -296,19 +339,31 @@ class HomeViewModelTest {
     fun `cached achievement of the week stays visible when the refresh fails`() =
         runTest(mainDispatcherRule.dispatcher) {
             val cache = emptyCache()
-            val cached = AchievementOfTheWeek(
-                achievementId = 9001, title = "Cached Challenge", description = null, points = 10,
-                badgeName = null, gameId = 4242, gameTitle = "Sample Quest Adventure", consoleName = null,
-                startAt = null, totalPlayers = 0, unlocksCount = 0, unlocksHardcoreCount = 0, unlockedByUser = false
-            )
+            val cached =
+                AchievementOfTheWeek(
+                    achievementId = 9001,
+                    title = "Cached Challenge",
+                    description = null,
+                    points = 10,
+                    badgeName = null,
+                    gameId = 4242,
+                    gameTitle = "Sample Quest Adventure",
+                    consoleName = null,
+                    startAt = null,
+                    totalPlayers = 0,
+                    unlocksCount = 0,
+                    unlocksHardcoreCount = 0,
+                    unlockedByUser = false,
+                )
             cache.write(CacheKeys.achievementOfTheWeek(sampleCredentials.username), cached)
             val api = FakeRetroAchievementsApi(achievementOfTheWeekResult = { throw httpException(500) })
-            val viewModel = HomeViewModel(
-                Application(),
-                FakeUserCredentialsSource(sampleCredentials),
-                RetroAchievementsRepository(api),
-                cache
-            )
+            val viewModel =
+                HomeViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    cache,
+                )
 
             advanceUntilIdle()
 

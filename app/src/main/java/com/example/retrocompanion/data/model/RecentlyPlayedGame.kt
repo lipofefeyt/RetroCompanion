@@ -5,30 +5,25 @@ import com.google.gson.annotations.SerializedName
 data class RecentlyPlayedGame(
     @SerializedName(value = "GameID", alternate = ["gameID", "gameId", "ID"])
     val gameId: Int = 0,
-
     @SerializedName(value = "ConsoleID", alternate = ["consoleID", "consoleId"])
     val consoleId: Int = 0,
-
     @SerializedName(value = "ConsoleName", alternate = ["consoleName", "Console"])
     val consoleName: String? = null,
-
     @SerializedName(value = "Title", alternate = ["title", "GameTitle"])
     val title: String = "",
-
     @SerializedName(value = "ImageIcon", alternate = ["imageIcon", "Icon", "GameIcon"])
     val imageIcon: String? = null,
-
-    @SerializedName(value = "NumPossibleAchievements", alternate = ["numPossibleAchievements", "PossibleAchievements", "AchievementsTotal", "MaxPossible"])
+    @SerializedName(
+        value = "NumPossibleAchievements",
+        alternate = ["numPossibleAchievements", "PossibleAchievements", "AchievementsTotal", "MaxPossible"],
+    )
     val numPossibleAchievements: Int = 0,
-
     @SerializedName(value = "NumAchieved", alternate = ["numAchieved", "Achieved", "NumAwarded"])
     val numAchieved: Int = 0,
-
     @SerializedName(value = "ScoreAchieved", alternate = ["scoreAchieved", "Score", "score", "MyScore"])
     val score: Int = 0,
-
     @SerializedName(value = "LastPlayed", alternate = ["lastPlayed"])
-    val lastPlayed: String? = null
+    val lastPlayed: String? = null,
 ) {
     val gameIconUrl: String
         get() {

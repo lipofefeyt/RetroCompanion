@@ -8,7 +8,7 @@ data class WishlistEntry(
     val gameId: Int,
     val title: String,
     val consoleName: String? = null,
-    val imageIcon: String? = null
+    val imageIcon: String? = null,
 ) {
     val iconUrl: String
         get() = resolveMediaUrl(imageIcon)

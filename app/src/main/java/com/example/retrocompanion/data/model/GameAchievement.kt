@@ -11,33 +11,24 @@ import com.google.gson.annotations.SerializedName
 data class GameAchievement(
     @SerializedName(value = "ID", alternate = ["id"])
     val id: Int = 0,
-
     @SerializedName(value = "Title", alternate = ["title"])
     val title: String = "",
-
     @SerializedName(value = "Description", alternate = ["description"])
     val description: String? = null,
-
     @SerializedName(value = "Points", alternate = ["points"])
     val points: Int = 0,
-
     @SerializedName(value = "BadgeName", alternate = ["badgeName"])
     val badgeName: String? = null,
-
     @SerializedName(value = "DisplayOrder", alternate = ["displayOrder"])
     val displayOrder: Int = 0,
-
     @SerializedName(value = "DateEarned", alternate = ["dateEarned"])
     val dateEarned: String? = null,
-
     @SerializedName(value = "DateEarnedHardcore", alternate = ["dateEarnedHardcore"])
     val dateEarnedHardcore: String? = null,
-
     @SerializedName(value = "NumAwarded", alternate = ["numAwarded"])
     val numAwarded: Int = 0,
-
     @SerializedName(value = "NumAwardedHardcore", alternate = ["numAwardedHardcore"])
-    val numAwardedHardcore: Int = 0
+    val numAwardedHardcore: Int = 0,
 ) {
     val isEarned: Boolean get() = !dateEarned.isNullOrBlank()
     val isEarnedHardcore: Boolean get() = !dateEarnedHardcore.isNullOrBlank()

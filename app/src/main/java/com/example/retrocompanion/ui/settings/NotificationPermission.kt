@@ -12,10 +12,8 @@ import androidx.core.content.ContextCompat
 
 /** Small helpers around whether this app is allowed to show notifications. */
 object NotificationPermission {
-
     /** True if the app can currently post notifications (permission granted and not switched off). */
-    fun canPost(context: Context): Boolean =
-        NotificationManagerCompat.from(context).areNotificationsEnabled()
+    fun canPost(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
     /** True on Android 13+ when POST_NOTIFICATIONS still has to be requested at runtime. */
     fun needsRuntimeRequest(context: Context): Boolean =

@@ -10,9 +10,8 @@ class FakeUserCredentialsSource(
     initial: UserCredentials = UserCredentials(),
     initialFavorites: Set<Int> = emptySet(),
     initialThemeMode: ThemeMode = ThemeMode.SYSTEM,
-    initialUnlockNotifications: Boolean = false
+    initialUnlockNotifications: Boolean = false,
 ) : UserCredentialsSource {
-
     private val state = MutableStateFlow(initial)
     override val userCredentialsFlow: Flow<UserCredentials> = state
 
@@ -32,7 +31,10 @@ class FakeUserCredentialsSource(
     var clearCount: Int = 0
         private set
 
-    override suspend fun saveUserCredentials(username: String, apiKey: String) {
+    override suspend fun saveUserCredentials(
+        username: String,
+        apiKey: String,
+    ) {
         lastSavedUsername = username
         lastSavedApiKey = apiKey
         state.value = UserCredentials(username = username, apiKey = apiKey)

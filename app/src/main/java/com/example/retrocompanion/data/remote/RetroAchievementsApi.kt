@@ -2,8 +2,8 @@ package com.example.retrocompanion.data.remote
 
 import com.example.retrocompanion.data.model.AchievementOfTheWeekResponse
 import com.example.retrocompanion.data.model.GameInfo
-import com.example.retrocompanion.data.model.RecentlyPlayedGame
 import com.example.retrocompanion.data.model.RecentUnlock
+import com.example.retrocompanion.data.model.RecentlyPlayedGame
 import com.example.retrocompanion.data.model.UserCompletionProgressPage
 import com.example.retrocompanion.data.model.UserProfileSummary
 import com.example.retrocompanion.data.model.WantToPlayPage
@@ -11,7 +11,6 @@ import retrofit2.http.GET
 import retrofit2.http.Query
 
 interface RetroAchievementsApi {
-
     /**
      * Fetches a user's profile summary (points, rank, avatar, motto).
      * Docs: https://api-docs.retroachievements.org/v1/get-user-summary.html
@@ -28,7 +27,7 @@ interface RetroAchievementsApi {
         @Query("y") apiKey: String,
         @Query("u") targetUser: String,
         @Query("g") gamesCount: Int = 0,
-        @Query("a") achievementsCount: Int = 0
+        @Query("a") achievementsCount: Int = 0,
     ): UserProfileSummary
 
     /**
@@ -45,7 +44,7 @@ interface RetroAchievementsApi {
         @Query("z") authUser: String,
         @Query("y") apiKey: String,
         @Query("u") targetUser: String,
-        @Query("c") count: Int = 10
+        @Query("c") count: Int = 10,
     ): List<RecentlyPlayedGame>
 
     /**
@@ -64,7 +63,7 @@ interface RetroAchievementsApi {
         @Query("z") authUser: String,
         @Query("y") apiKey: String,
         @Query("u") targetUser: String,
-        @Query("m") minutes: Int = 60
+        @Query("m") minutes: Int = 60,
     ): List<RecentUnlock>
 
     /**
@@ -76,7 +75,7 @@ interface RetroAchievementsApi {
     @GET("API_GetAchievementOfTheWeek.php")
     suspend fun getAchievementOfTheWeek(
         @Query("z") authUser: String,
-        @Query("y") apiKey: String
+        @Query("y") apiKey: String,
     ): AchievementOfTheWeekResponse
 
     /**
@@ -92,7 +91,7 @@ interface RetroAchievementsApi {
         @Query("y") apiKey: String,
         @Query("u") targetUser: String,
         @Query("f") from: Long,
-        @Query("t") to: Long
+        @Query("t") to: Long,
     ): List<RecentUnlock>
 
     /**
@@ -110,7 +109,7 @@ interface RetroAchievementsApi {
         @Query("y") apiKey: String,
         @Query("u") targetUser: String,
         @Query("c") count: Int = 100,
-        @Query("o") offset: Int = 0
+        @Query("o") offset: Int = 0,
     ): WantToPlayPage
 
     /**
@@ -124,7 +123,7 @@ interface RetroAchievementsApi {
         @Query("z") authUser: String,
         @Query("y") apiKey: String,
         @Query("u") targetUser: String,
-        @Query("g") gameId: Int
+        @Query("g") gameId: Int,
     ): GameInfo
 
     /**
@@ -141,6 +140,6 @@ interface RetroAchievementsApi {
         @Query("y") apiKey: String,
         @Query("u") targetUser: String,
         @Query("c") count: Int = 100,
-        @Query("o") offset: Int = 0
+        @Query("o") offset: Int = 0,
     ): UserCompletionProgressPage
 }

@@ -14,7 +14,10 @@ object ShareFiles {
     const val MAX_AGE_MILLIS = 60L * 60 * 1000
 
     /** Creates the share folder if needed and removes cards left over from earlier shares. */
-    fun prepareDir(cacheDir: File, nowMillis: Long = System.currentTimeMillis()): File {
+    fun prepareDir(
+        cacheDir: File,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): File {
         val dir = File(cacheDir, DIR_NAME)
         dir.mkdirs()
         deleteStale(dir, nowMillis)
@@ -22,7 +25,11 @@ object ShareFiles {
     }
 
     /** Deletes the PNG cards in [dir] last modified more than [maxAgeMillis] ago. */
-    fun deleteStale(dir: File, nowMillis: Long, maxAgeMillis: Long = MAX_AGE_MILLIS): Int {
+    fun deleteStale(
+        dir: File,
+        nowMillis: Long,
+        maxAgeMillis: Long = MAX_AGE_MILLIS,
+    ): Int {
         var deleted = 0
         dir.listFiles { file -> file.isFile && file.extension == "png" }?.forEach { file ->
             if (nowMillis - file.lastModified() > maxAgeMillis && file.delete()) deleted++
@@ -30,6 +37,8 @@ object ShareFiles {
         return deleted
     }
 
-    fun newCardFile(dir: File, nowMillis: Long = System.currentTimeMillis()): File =
-        File(dir, "card-$nowMillis.png")
+    fun newCardFile(
+        dir: File,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): File = File(dir, "card-$nowMillis.png")
 }

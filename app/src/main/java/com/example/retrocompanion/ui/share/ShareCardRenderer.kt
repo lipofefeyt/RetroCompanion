@@ -17,7 +17,7 @@ data class ShareCardPalette(
     val surface: Int,
     val onSurface: Int,
     val onSurfaceVariant: Int,
-    val accent: Int
+    val accent: Int,
 )
 
 /**
@@ -33,26 +33,33 @@ object ShareCardRenderer {
     private const val ICON_RADIUS = 28f
     private const val GAP = 40f
 
-    fun render(content: ShareCardContent, palette: ShareCardPalette, icon: Bitmap?): Bitmap {
+    fun render(
+        content: ShareCardContent,
+        palette: ShareCardPalette,
+        icon: Bitmap?,
+    ): Bitmap {
         val textLeft = PADDING + ICON_SIZE + GAP
         val textWidth = (WIDTH - PADDING - textLeft).toInt()
         val fullWidth = (WIDTH - 2 * PADDING).toInt()
 
         val kindPaint = paint(palette.accent, 34f, bold = true).apply { letterSpacing = 0.12f }
         val titleLayout = layout(content.title, paint(palette.onSurface, 60f, bold = true), textWidth, maxLines = 3)
-        val subtitleLayout = content.subtitle?.let {
-            layout(it, paint(palette.onSurfaceVariant, 38f), textWidth, maxLines = 2)
-        }
-        val descriptionLayout = content.description?.let {
-            layout(it, paint(palette.onSurface, 38f), fullWidth, maxLines = 4)
-        }
+        val subtitleLayout =
+            content.subtitle?.let {
+                layout(it, paint(palette.onSurfaceVariant, 38f), textWidth, maxLines = 2)
+            }
+        val descriptionLayout =
+            content.description?.let {
+                layout(it, paint(palette.onSurface, 38f), fullWidth, maxLines = 4)
+            }
         val statsLayout = layout(content.stats, paint(palette.accent, 36f, bold = true), fullWidth, maxLines = 2)
         val footerPaint = paint(palette.onSurfaceVariant, 30f)
 
         val kindBaseline = PADDING + kindPaint.textSize
         val headerTop = kindBaseline + 28f
-        val textColumnHeight = titleLayout.height +
-            (subtitleLayout?.let { 12f + it.height } ?: 0f)
+        val textColumnHeight =
+            titleLayout.height +
+                (subtitleLayout?.let { 12f + it.height } ?: 0f)
         var y = headerTop + maxOf(ICON_SIZE, textColumnHeight) + GAP
         val descriptionTop = y
         if (descriptionLayout != null) y += descriptionLayout.height + GAP
@@ -86,7 +93,7 @@ object ShareCardRenderer {
         palette: ShareCardPalette,
         icon: Bitmap?,
         left: Float,
-        top: Float
+        top: Float,
     ) {
         val rect = RectF(left, top, left + ICON_SIZE, top + ICON_SIZE)
         val clip = Path().apply { addRoundRect(rect, ICON_RADIUS, ICON_RADIUS, Path.Direction.CW) }
@@ -103,21 +110,35 @@ object ShareCardRenderer {
         canvas.restore()
     }
 
-    private fun paint(color: Int, size: Float, bold: Boolean = false) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+    private fun paint(
+        color: Int,
+        size: Float,
+        bold: Boolean = false,
+    ) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         this.color = color
         textSize = size
         typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
     }
 
-    private fun layout(text: String, paint: TextPaint, width: Int, maxLines: Int): StaticLayout =
-        StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
+    private fun layout(
+        text: String,
+        paint: TextPaint,
+        width: Int,
+        maxLines: Int,
+    ): StaticLayout =
+        StaticLayout.Builder
+            .obtain(text, 0, text.length, paint, width)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
             .setMaxLines(maxLines)
             .setEllipsize(TextUtils.TruncateAt.END)
             .setIncludePad(false)
             .build()
 
-    private inline fun Canvas.withTranslation(x: Float, y: Float, block: Canvas.() -> Unit) {
+    private inline fun Canvas.withTranslation(
+        x: Float,
+        y: Float,
+        block: Canvas.() -> Unit,
+    ) {
         save()
         translate(x, y)
         block()

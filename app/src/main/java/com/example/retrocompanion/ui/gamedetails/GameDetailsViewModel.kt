@@ -7,8 +7,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.retrocompanion.data.local.CacheKeys
 import com.example.retrocompanion.data.local.DataStoreCacheDao
-import com.example.retrocompanion.data.local.ResponseCache
 import com.example.retrocompanion.data.local.DataStoreWishlistRepository
+import com.example.retrocompanion.data.local.ResponseCache
 import com.example.retrocompanion.data.local.UserCredentialsSource
 import com.example.retrocompanion.data.local.UserPreferencesRepository
 import com.example.retrocompanion.data.local.WishlistSource
@@ -29,9 +29,8 @@ class GameDetailsViewModel(
     private val userPreferencesRepository: UserCredentialsSource = UserPreferencesRepository(application),
     private val repository: RetroAchievementsRepository = RetroAchievementsRepository(),
     private val responseCache: ResponseCache = ResponseCache(DataStoreCacheDao(application)),
-    private val wishlistSource: WishlistSource = DataStoreWishlistRepository(application)
+    private val wishlistSource: WishlistSource = DataStoreWishlistRepository(application),
 ) : AndroidViewModel(application) {
-
     private val _uiState = MutableStateFlow<GameDetailsUiState>(GameDetailsUiState.Loading)
     val uiState: StateFlow<GameDetailsUiState> = _uiState.asStateFlow()
 
@@ -69,8 +68,8 @@ class GameDetailsViewModel(
                     gameId = gameId,
                     title = info.title,
                     consoleName = info.consoleName,
-                    imageIcon = info.imageIcon
-                )
+                    imageIcon = info.imageIcon,
+                ),
             )
         }
     }
@@ -106,64 +105,69 @@ class GameDetailsViewModel(
         viewModelScope.launch {
             val credentials = userPreferencesRepository.userCredentialsFlow.first()
             if (!credentials.isValid) {
-                _uiState.value = GameDetailsUiState.Error(
-                    message = "No RetroAchievements credentials are stored.",
-                    isInvalidApiKey = true
-                )
+                _uiState.value =
+                    GameDetailsUiState.Error(
+                        message = "No RetroAchievements credentials are stored.",
+                        isInvalidApiKey = true,
+                    )
                 return@launch
             }
 
             val cacheKey = CacheKeys.gameInfo(credentials.username, gameId)
             val cached = responseCache.read<GameInfo>(cacheKey, GameInfo::class.java)
-            _uiState.value = if (cached != null) {
-                GameDetailsUiState.Success(
-                    cached.data,
-                    isStale = true,
-                    cachedAtMillis = cached.timestampMillis,
-                    isFavorite = isCurrentlyFavorite,
-                    isWishlisted = isCurrentlyWishlisted
-                )
-            } else {
-                GameDetailsUiState.Loading
-            }
-
-            val result = repository.getGameInfo(credentials, gameId)
-            _uiState.value = if (result.isSuccess) {
-                val gameInfo = result.getOrThrow()
-                responseCache.write(cacheKey, gameInfo)
-                GameDetailsUiState.Success(
-                    gameInfo,
-                    isStale = false,
-                    isFavorite = isCurrentlyFavorite,
-                    isWishlisted = isCurrentlyWishlisted
-                )
-            } else {
-                val error = result.exceptionOrNull()!!
+            _uiState.value =
                 if (cached != null) {
                     GameDetailsUiState.Success(
                         cached.data,
                         isStale = true,
                         cachedAtMillis = cached.timestampMillis,
                         isFavorite = isCurrentlyFavorite,
-                        isWishlisted = isCurrentlyWishlisted
+                        isWishlisted = isCurrentlyWishlisted,
                     )
                 } else {
-                    GameDetailsUiState.Error(
-                        message = error.localizedMessage ?: "Failed to load game details.",
-                        isInvalidApiKey = error is RetroApiException.InvalidApiKey
-                    )
+                    GameDetailsUiState.Loading
                 }
-            }
+
+            val result = repository.getGameInfo(credentials, gameId)
+            _uiState.value =
+                if (result.isSuccess) {
+                    val gameInfo = result.getOrThrow()
+                    responseCache.write(cacheKey, gameInfo)
+                    GameDetailsUiState.Success(
+                        gameInfo,
+                        isStale = false,
+                        isFavorite = isCurrentlyFavorite,
+                        isWishlisted = isCurrentlyWishlisted,
+                    )
+                } else {
+                    val error = result.exceptionOrNull()!!
+                    if (cached != null) {
+                        GameDetailsUiState.Success(
+                            cached.data,
+                            isStale = true,
+                            cachedAtMillis = cached.timestampMillis,
+                            isFavorite = isCurrentlyFavorite,
+                            isWishlisted = isCurrentlyWishlisted,
+                        )
+                    } else {
+                        GameDetailsUiState.Error(
+                            message = error.localizedMessage ?: "Failed to load game details.",
+                            isInvalidApiKey = error is RetroApiException.InvalidApiKey,
+                        )
+                    }
+                }
         }
     }
 
     companion object {
-        fun factory(application: Application, gameId: Int): ViewModelProvider.Factory =
+        fun factory(
+            application: Application,
+            gameId: Int,
+        ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return GameDetailsViewModel(application, gameId) as T
-                }
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    GameDetailsViewModel(application, gameId) as T
             }
     }
 }

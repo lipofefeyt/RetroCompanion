@@ -9,7 +9,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.google.gson.Gson
 import kotlinx.coroutines.flow.first
 
-private val Context.responseCacheDataStore: DataStore<Preferences> by preferencesDataStore(name = "retro_response_cache")
+private val Context.responseCacheDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "retro_response_cache",
+)
 
 /**
  * [CacheDao] backed by its own DataStore Preferences file (separate from the credentials one in
@@ -18,9 +20,8 @@ private val Context.responseCacheDataStore: DataStore<Preferences> by preference
  */
 class DataStoreCacheDao(
     private val context: Context,
-    private val gson: Gson = Gson()
+    private val gson: Gson = Gson(),
 ) : CacheDao {
-
     override suspend fun get(key: String): CacheEntryEntity? {
         val stored = context.responseCacheDataStore.data.first()[stringPreferencesKey(key)] ?: return null
         return try {

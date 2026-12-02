@@ -43,11 +43,11 @@ import androidx.compose.ui.unit.dp
 import com.example.retrocompanion.data.model.GameProgressSummary
 import com.example.retrocompanion.data.model.RecentUnlock
 import com.example.retrocompanion.ui.common.CredentialsStatus
+import com.example.retrocompanion.ui.common.SectionState
 import com.example.retrocompanion.ui.components.EmptySectionCard
 import com.example.retrocompanion.ui.components.LoadingScreen
 import com.example.retrocompanion.ui.components.MissingCredentialsScreen
 import com.example.retrocompanion.ui.components.NetworkImage
-import com.example.retrocompanion.ui.common.SectionState
 import com.example.retrocompanion.ui.components.RecentUnlockCard
 import com.example.retrocompanion.ui.components.RefreshCompletionHaptic
 import com.example.retrocompanion.ui.components.SectionErrorCard
@@ -61,7 +61,7 @@ fun SearchScreen(
     viewModel: SearchViewModel,
     onNavigateToSettings: () -> Unit,
     onGameClick: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     RefreshCompletionHaptic(isRefreshing = uiState.isRefreshing)
@@ -70,19 +70,21 @@ fun SearchScreen(
         topBar = {
             TopAppBar(
                 title = { Text(text = "Search", fontWeight = FontWeight.Bold) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
             )
         },
-        modifier = modifier
+        modifier = modifier,
     ) { innerPadding ->
         Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            color = MaterialTheme.colorScheme.background
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            color = MaterialTheme.colorScheme.background,
         ) {
             when (uiState.credentialsStatus) {
                 CredentialsStatus.Resolving -> LoadingScreen(message = "Loading…")
@@ -99,59 +101,66 @@ fun SearchScreen(
                                     IconButton(onClick = { viewModel.onQueryChanged("") }) {
                                         Icon(
                                             imageVector = Icons.Default.Clear,
-                                            contentDescription = "Clear search"
+                                            contentDescription = "Clear search",
                                         )
                                     }
                                 }
                             },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp)
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
                         )
                         PullToRefreshBox(
                             isRefreshing = uiState.isRefreshing,
                             onRefresh = { viewModel.refresh() },
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize(),
                         ) {
                             if (uiState.query.isBlank()) {
                                 Column(modifier = Modifier.padding(16.dp)) {
                                     EmptySectionCard(
                                         title = "Search your library",
                                         subtitle = "Find a game or a recent achievement by name.",
-                                        icon = "🔎"
+                                        icon = "🔎",
                                     )
                                 }
                             } else {
                                 val gamesLoading = uiState.games is SectionState.Loading
                                 val unlocksLoading = uiState.recentUnlocks is SectionState.Loading
-                                val noMatches = !gamesLoading && !unlocksLoading &&
-                                    uiState.games !is SectionState.Error && uiState.recentUnlocks !is SectionState.Error &&
-                                    uiState.filteredGames.isEmpty() && uiState.filteredUnlocks.isEmpty()
+                                val noMatches =
+                                    !gamesLoading &&
+                                        !unlocksLoading &&
+                                        uiState.games !is SectionState.Error &&
+                                        uiState.recentUnlocks !is SectionState.Error &&
+                                        uiState.filteredGames.isEmpty() &&
+                                        uiState.filteredUnlocks.isEmpty()
                                 LazyColumn(
                                     modifier = Modifier.fillMaxSize(),
                                     contentPadding = PaddingValues(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     gamesSection(
                                         state = uiState.games,
                                         filteredGames = uiState.filteredGames,
                                         onRetry = { viewModel.retry() },
                                         onGoToSettings = onNavigateToSettings,
-                                        onGameClick = onGameClick
+                                        onGameClick = onGameClick,
                                     )
                                     recentUnlocksSection(
                                         state = uiState.recentUnlocks,
                                         filteredUnlocks = uiState.filteredUnlocks,
                                         onRetry = { viewModel.retry() },
                                         onGoToSettings = onNavigateToSettings,
-                                        onGameClick = onGameClick
+                                        onGameClick = onGameClick,
                                     )
                                     if (noMatches) {
                                         item {
                                             EmptySectionCard(
                                                 title = "No Matches",
-                                                subtitle = "No games or recent achievements match \"${uiState.query}\".",
-                                                icon = "🔍"
+                                                subtitle =
+                                                    "No games or recent achievements match " +
+                                                        "\"${uiState.query}\".",
+                                                icon = "🔍",
                                             )
                                         }
                                     }
@@ -170,18 +179,19 @@ private fun LazyListScope.gamesSection(
     filteredGames: List<GameProgressSummary>,
     onRetry: () -> Unit,
     onGoToSettings: () -> Unit,
-    onGameClick: (Int) -> Unit
+    onGameClick: (Int) -> Unit,
 ) {
     when (state) {
         is SectionState.Loading -> item { SectionLoadingRow() }
-        is SectionState.Error -> item {
-            SectionErrorCard(
-                message = state.message,
-                showGoToSettings = state.isInvalidApiKey,
-                onRetry = onRetry,
-                onGoToSettings = onGoToSettings
-            )
-        }
+        is SectionState.Error ->
+            item {
+                SectionErrorCard(
+                    message = state.message,
+                    showGoToSettings = state.isInvalidApiKey,
+                    onRetry = onRetry,
+                    onGoToSettings = onGoToSettings,
+                )
+            }
         is SectionState.Success -> {
             if (filteredGames.isEmpty()) return
             if (state.isStale && state.cachedAtMillis != null) {
@@ -192,7 +202,7 @@ private fun LazyListScope.gamesSection(
                     text = "Games",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
             items(items = filteredGames, key = { "game-${it.gameId}" }) { game ->
@@ -207,18 +217,19 @@ private fun LazyListScope.recentUnlocksSection(
     filteredUnlocks: List<RecentUnlock>,
     onRetry: () -> Unit,
     onGoToSettings: () -> Unit,
-    onGameClick: (Int) -> Unit
+    onGameClick: (Int) -> Unit,
 ) {
     when (state) {
         is SectionState.Loading -> item { SectionLoadingRow() }
-        is SectionState.Error -> item {
-            SectionErrorCard(
-                message = state.message,
-                showGoToSettings = state.isInvalidApiKey,
-                onRetry = onRetry,
-                onGoToSettings = onGoToSettings
-            )
-        }
+        is SectionState.Error ->
+            item {
+                SectionErrorCard(
+                    message = state.message,
+                    showGoToSettings = state.isInvalidApiKey,
+                    onRetry = onRetry,
+                    onGoToSettings = onGoToSettings,
+                )
+            }
         is SectionState.Success -> {
             if (filteredUnlocks.isEmpty()) return
             if (state.isStale && state.cachedAtMillis != null) {
@@ -230,7 +241,7 @@ private fun LazyListScope.recentUnlocksSection(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 8.dp)
+                    modifier = Modifier.padding(top = 8.dp),
                 )
             }
             items(items = filteredUnlocks, key = { "unlock-${it.achievementId}_${it.date}" }) { unlock ->
@@ -251,29 +262,32 @@ private fun LazyListScope.recentUnlocksSection(
 private fun SearchGameRow(
     game: GameProgressSummary,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp)
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        ),
-        shape = MaterialTheme.shapes.medium
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(vertical = 6.dp)
+                .clickable(onClick = onClick),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            ),
+        shape = MaterialTheme.shapes.medium,
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             NetworkImage(
                 url = game.iconUrl,
                 contentDescription = game.title,
                 placeholderGlyph = "🎮",
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier.size(48.dp),
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -282,30 +296,31 @@ private fun SearchGameRow(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
                 )
                 game.consoleName?.let { console ->
                     Spacer(modifier = Modifier.height(2.dp))
                     Surface(
                         color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = RoundedCornerShape(4.dp)
+                        shape = RoundedCornerShape(4.dp),
                     ) {
                         Text(
                             text = console,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         )
                     }
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 LinearProgressIndicator(
                     progress = { game.progressFraction },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(6.dp),
                     color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
@@ -313,7 +328,7 @@ private fun SearchGameRow(
                 text = "${game.progressPercentage}%",
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
             )
         }
     }

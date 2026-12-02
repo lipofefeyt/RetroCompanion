@@ -8,16 +8,23 @@ import kotlinx.coroutines.flow.first
 
 sealed interface PollOutcome {
     /** The poll ran. [newUnlockCount] unlocks were handed to the notifier. */
-    data class Completed(val newUnlockCount: Int, val wasBaseline: Boolean) : PollOutcome
+    data class Completed(
+        val newUnlockCount: Int,
+        val wasBaseline: Boolean,
+    ) : PollOutcome
 
     /** No usable credentials are stored, so there was nothing to do. */
     data object NoCredentials : PollOutcome
 
     /** A transient problem (offline, rate limit, server error): worth trying again soon. */
-    data class Retry(val reason: String) : PollOutcome
+    data class Retry(
+        val reason: String,
+    ) : PollOutcome
 
     /** A problem retrying won't fix (e.g. the API key was rejected). */
-    data class Failed(val reason: String) : PollOutcome
+    data class Failed(
+        val reason: String,
+    ) : PollOutcome
 }
 
 /**
@@ -30,7 +37,7 @@ class UnlockPoller(
     private val repository: RetroAchievementsRepository,
     private val stateStore: PollingStateStore,
     private val notifier: UnlockNotifier,
-    private val nowMillis: () -> Long = { System.currentTimeMillis() }
+    private val nowMillis: () -> Long = { System.currentTimeMillis() },
 ) {
     suspend fun poll(): PollOutcome {
         val credentials = credentialsSource.userCredentialsFlow.first()
@@ -59,11 +66,12 @@ class UnlockPoller(
         return PollOutcome.Completed(diff.newUnlocks.size, diff.wasBaseline)
     }
 
-    private fun outcomeFor(error: Throwable): PollOutcome = when (error) {
-        is RetroApiException.InvalidApiKey -> PollOutcome.Failed("The API key was rejected.")
-        is RetroApiException.RateLimited -> PollOutcome.Retry("Rate limited.")
-        is RetroApiException.NoNetwork -> PollOutcome.Retry("No network connection.")
-        is RetroApiException.UnexpectedError -> PollOutcome.Retry("Unexpected API response.")
-        else -> PollOutcome.Failed("Polling failed.")
-    }
+    private fun outcomeFor(error: Throwable): PollOutcome =
+        when (error) {
+            is RetroApiException.InvalidApiKey -> PollOutcome.Failed("The API key was rejected.")
+            is RetroApiException.RateLimited -> PollOutcome.Retry("Rate limited.")
+            is RetroApiException.NoNetwork -> PollOutcome.Retry("No network connection.")
+            is RetroApiException.UnexpectedError -> PollOutcome.Retry("Unexpected API response.")
+            else -> PollOutcome.Failed("Polling failed.")
+        }
 }

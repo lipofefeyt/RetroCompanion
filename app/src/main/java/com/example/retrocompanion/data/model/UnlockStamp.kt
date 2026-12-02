@@ -7,5 +7,5 @@ package com.example.retrocompanion.data.model
  */
 data class UnlockStamp(
     val achievementId: Int,
-    val date: String
+    val date: String,
 )

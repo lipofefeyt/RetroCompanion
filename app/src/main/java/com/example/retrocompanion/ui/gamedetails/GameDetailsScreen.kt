@@ -13,20 +13,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Star as OutlinedStar
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,15 +48,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.retrocompanion.data.model.GameAchievement
-import com.example.retrocompanion.ui.components.WishlistIcons
-import com.example.retrocompanion.ui.share.ShareCardContent
-import com.example.retrocompanion.ui.share.rememberShareCardAction
 import com.example.retrocompanion.ui.components.EmptySectionCard
 import com.example.retrocompanion.ui.components.LoadingScreen
 import com.example.retrocompanion.ui.components.NetworkImage
 import com.example.retrocompanion.ui.components.SectionErrorCard
 import com.example.retrocompanion.ui.components.StaleDataBanner
+import com.example.retrocompanion.ui.components.WishlistIcons
 import com.example.retrocompanion.ui.components.formatRelativeTime
+import com.example.retrocompanion.ui.share.ShareCardContent
+import com.example.retrocompanion.ui.share.rememberShareCardAction
+import androidx.compose.material.icons.outlined.Star as OutlinedStar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,7 +65,7 @@ fun GameDetailsScreen(
     viewModel: GameDetailsViewModel,
     onNavigateBack: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val shareCard = rememberShareCardAction()
@@ -81,7 +81,7 @@ fun GameDetailsScreen(
                     IconButton(onClick = onNavigateBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = "Back",
                         )
                     }
                 },
@@ -92,49 +92,72 @@ fun GameDetailsScreen(
                             IconButton(onClick = { shareCard(card) }) {
                                 Icon(
                                     imageVector = Icons.Filled.Share,
-                                    contentDescription = "Share completion card"
+                                    contentDescription = "Share completion card",
                                 )
                             }
                         }
                         IconButton(onClick = { viewModel.toggleWishlist() }) {
                             Icon(
-                                imageVector = if (successState.isWishlisted) WishlistIcons.Bookmark else WishlistIcons.BookmarkBorder,
-                                contentDescription = if (successState.isWishlisted) "Remove from wishlist" else "Add to wishlist"
+                                imageVector =
+                                    if (successState.isWishlisted) {
+                                        WishlistIcons.Bookmark
+                                    } else {
+                                        WishlistIcons.BookmarkBorder
+                                    },
+                                contentDescription =
+                                    if (successState.isWishlisted) {
+                                        "Remove from wishlist"
+                                    } else {
+                                        "Add to wishlist"
+                                    },
                             )
                         }
                         IconButton(onClick = { viewModel.toggleFavorite() }) {
                             Icon(
-                                imageVector = if (successState.isFavorite) Icons.Filled.Star else Icons.Outlined.OutlinedStar,
-                                contentDescription = if (successState.isFavorite) "Remove from favorites" else "Add to favorites"
+                                imageVector =
+                                    if (successState.isFavorite) {
+                                        Icons.Filled.Star
+                                    } else {
+                                        Icons.Outlined.OutlinedStar
+                                    },
+                                contentDescription =
+                                    if (successState.isFavorite) {
+                                        "Remove from favorites"
+                                    } else {
+                                        "Add to favorites"
+                                    },
                             )
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
             )
         },
-        modifier = modifier
+        modifier = modifier,
     ) { innerPadding ->
         Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            color = MaterialTheme.colorScheme.background
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            color = MaterialTheme.colorScheme.background,
         ) {
             when (val state = uiState) {
                 is GameDetailsUiState.Loading -> LoadingScreen(message = "Loading game details…")
 
-                is GameDetailsUiState.Error -> Column(modifier = Modifier.padding(16.dp)) {
-                    SectionErrorCard(
-                        message = state.message,
-                        showGoToSettings = state.isInvalidApiKey,
-                        onRetry = { viewModel.retry() },
-                        onGoToSettings = onNavigateToSettings
-                    )
-                }
+                is GameDetailsUiState.Error ->
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        SectionErrorCard(
+                            message = state.message,
+                            showGoToSettings = state.isInvalidApiKey,
+                            onRetry = { viewModel.retry() },
+                            onGoToSettings = onNavigateToSettings,
+                        )
+                    }
 
                 is GameDetailsUiState.Success -> {
                     val game = state.gameInfo
@@ -146,7 +169,7 @@ fun GameDetailsScreen(
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (state.isStale && state.cachedAtMillis != null) {
                             item { StaleDataBanner(relativeTime = formatRelativeTime(state.cachedAtMillis)) }
@@ -158,37 +181,38 @@ fun GameDetailsScreen(
                                     url = game.boxArtUrl,
                                     contentDescription = game.title,
                                     placeholderGlyph = "🎮",
-                                    modifier = Modifier.size(80.dp)
+                                    modifier = Modifier.size(80.dp),
                                 )
                                 Spacer(modifier = Modifier.width(16.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = game.title,
                                         style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
                                     )
                                     game.consoleName?.let {
                                         Text(
                                             text = it,
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = "$unlockedCount / $totalCount unlocked",
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = MaterialTheme.colorScheme.primary,
                                     )
                                     if (totalCount > 0) {
                                         Spacer(modifier = Modifier.height(4.dp))
                                         LinearProgressIndicator(
                                             progress = { progressFraction },
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(6.dp),
+                                            modifier =
+                                                Modifier
+                                                    .fillMaxWidth()
+                                                    .height(6.dp),
                                             color = MaterialTheme.colorScheme.primary,
-                                            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+                                            trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                                         )
                                     }
                                 }
@@ -208,26 +232,26 @@ fun GameDetailsScreen(
                                             IconButton(onClick = { viewModel.onSearchQueryChanged("") }) {
                                                 Icon(
                                                     imageVector = Icons.Default.Clear,
-                                                    contentDescription = "Clear search"
+                                                    contentDescription = "Clear search",
                                                 )
                                             }
                                         }
                                     },
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth(),
                                 )
                             }
 
                             item {
                                 LazyRow(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth(),
                                 ) {
                                     items(AchievementFilter.entries.size) { index ->
                                         val filter = AchievementFilter.entries[index]
                                         FilterChip(
                                             selected = state.selectedFilter == filter,
                                             onClick = { viewModel.onFilterSelected(filter) },
-                                            label = { Text(filter.label) }
+                                            label = { Text(filter.label) },
                                         )
                                     }
                                     item {
@@ -236,11 +260,11 @@ fun GameDetailsScreen(
                                             FilterChip(
                                                 selected = state.sort != AchievementSort.DEFAULT,
                                                 onClick = { menuOpen = true },
-                                                label = { Text("Sort: ${state.sort.label}") }
+                                                label = { Text("Sort: ${state.sort.label}") },
                                             )
                                             DropdownMenu(
                                                 expanded = menuOpen,
-                                                onDismissRequest = { menuOpen = false }
+                                                onDismissRequest = { menuOpen = false },
                                             ) {
                                                 AchievementSort.entries.forEach { option ->
                                                     DropdownMenuItem(
@@ -248,7 +272,7 @@ fun GameDetailsScreen(
                                                         onClick = {
                                                             viewModel.onSortSelected(option)
                                                             menuOpen = false
-                                                        }
+                                                        },
                                                     )
                                                 }
                                             }
@@ -264,7 +288,7 @@ fun GameDetailsScreen(
                                 text = "Achievements (${filteredList.size})",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
+                                color = MaterialTheme.colorScheme.primary,
                             )
                         }
 
@@ -272,12 +296,13 @@ fun GameDetailsScreen(
                             item {
                                 EmptySectionCard(
                                     title = if (state.searchQuery.isBlank()) "No Achievements" else "No Matches",
-                                    subtitle = if (state.searchQuery.isBlank()) {
-                                        "No achievements match the selected filter."
-                                    } else {
-                                        "No achievements match \"${state.searchQuery}\"."
-                                    },
-                                    icon = if (state.searchQuery.isBlank()) "🏆" else "🔍"
+                                    subtitle =
+                                        if (state.searchQuery.isBlank()) {
+                                            "No achievements match the selected filter."
+                                        } else {
+                                            "No achievements match \"${state.searchQuery}\"."
+                                        },
+                                    icon = if (state.searchQuery.isBlank()) "🏆" else "🔍",
                                 )
                             }
                         } else {
@@ -288,7 +313,7 @@ fun GameDetailsScreen(
                                 AchievementRow(
                                     achievement,
                                     rarityPercent = rarity,
-                                    onShare = shareContent?.let { card -> { shareCard(card) } }
+                                    onShare = shareContent?.let { card -> { shareCard(card) } },
                                 )
                             }
                         }
@@ -304,32 +329,36 @@ private fun AchievementRow(
     achievement: GameAchievement,
     rarityPercent: Float?,
     modifier: Modifier = Modifier,
-    onShare: (() -> Unit)? = null
+    onShare: (() -> Unit)? = null,
 ) {
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (achievement.isEarned) {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
-            }
-        ),
-        shape = RoundedCornerShape(10.dp)
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+        colors =
+            CardDefaults.cardColors(
+                containerColor =
+                    if (achievement.isEarned) {
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)
+                    },
+            ),
+        shape = RoundedCornerShape(10.dp),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             NetworkImage(
                 url = achievement.badgeUrl,
                 contentDescription = achievement.title,
                 placeholderGlyph = "🏆",
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier.size(48.dp),
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -337,38 +366,41 @@ private fun AchievementRow(
                     text = "${achievement.title} (${achievement.points} pts)",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = if (achievement.isEarned) {
-                        MaterialTheme.colorScheme.onSurface
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
+                    color =
+                        if (achievement.isEarned) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                 )
                 achievement.description?.let {
                     Text(
                         text = it,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 rarityPercent?.let {
                     Text(
                         text = "${"%.1f".format(it)}% of players unlocked this",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Text(
-                    text = when {
-                        achievement.isEarnedHardcore -> "Unlocked (hardcore): ${achievement.dateEarnedHardcore}"
-                        achievement.isEarned -> "Unlocked: ${achievement.dateEarned}"
-                        else -> "Locked"
-                    },
+                    text =
+                        when {
+                            achievement.isEarnedHardcore -> "Unlocked (hardcore): ${achievement.dateEarnedHardcore}"
+                            achievement.isEarned -> "Unlocked: ${achievement.dateEarned}"
+                            else -> "Locked"
+                        },
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (achievement.isEarned) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.outline
-                    }
+                    color =
+                        if (achievement.isEarned) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.outline
+                        },
                 )
             }
             if (onShare != null) {
@@ -376,7 +408,7 @@ private fun AchievementRow(
                     Icon(
                         imageVector = Icons.Filled.Share,
                         contentDescription = "Share ${achievement.title}",
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                 }
             }

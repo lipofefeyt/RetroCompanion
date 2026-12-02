@@ -10,7 +10,7 @@ data class SearchUiState(
     val isRefreshing: Boolean = false,
     val query: String = "",
     val games: SectionState<List<GameProgressSummary>> = SectionState.Loading,
-    val recentUnlocks: SectionState<List<RecentUnlock>> = SectionState.Loading
+    val recentUnlocks: SectionState<List<RecentUnlock>> = SectionState.Loading,
 ) {
     /** Empty until a query is typed — this is a search tool, not a browsable list. */
     val filteredGames: List<GameProgressSummary>

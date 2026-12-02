@@ -12,16 +12,16 @@ import com.example.retrocompanion.data.repository.RetroAchievementsRepository
  */
 class UnlockPollWorker(
     context: Context,
-    params: WorkerParameters
+    params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
-
     override suspend fun doWork(): Result {
-        val poller = UnlockPoller(
-            credentialsSource = UserPreferencesRepository(applicationContext),
-            repository = RetroAchievementsRepository(),
-            stateStore = DataStorePollingStateStore(applicationContext),
-            notifier = AndroidUnlockNotifier(applicationContext)
-        )
+        val poller =
+            UnlockPoller(
+                credentialsSource = UserPreferencesRepository(applicationContext),
+                repository = RetroAchievementsRepository(),
+                stateStore = DataStorePollingStateStore(applicationContext),
+                notifier = AndroidUnlockNotifier(applicationContext),
+            )
         return when (poller.poll()) {
             is PollOutcome.Completed, PollOutcome.NoCredentials -> Result.success()
             is PollOutcome.Retry ->

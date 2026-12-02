@@ -1,5 +1,6 @@
 package com.example.retrocompanion.ui.settings
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,7 +13,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import android.widget.Toast
 import com.example.retrocompanion.data.local.UserPreferencesRepository
 import com.example.retrocompanion.data.polling.AndroidUnlockNotifier
 import com.example.retrocompanion.data.repository.RetroAchievementsRepository
@@ -34,7 +34,7 @@ fun DebugToolsSection() {
     Column {
         Text(
             text = "Debug tools",
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
         )
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedButton(
@@ -42,21 +42,23 @@ fun DebugToolsSection() {
             onClick = {
                 scope.launch {
                     val credentials = UserPreferencesRepository(context).userCredentialsFlow.first()
-                    val latest = RetroAchievementsRepository()
-                        .getRecentUnlocks(credentials, lookbackMinutes = LOOKBACK_MINUTES)
-                        .getOrNull()
-                        ?.firstOrNull() // sorted newest first by the repository
+                    val latest =
+                        RetroAchievementsRepository()
+                            .getRecentUnlocks(credentials, lookbackMinutes = LOOKBACK_MINUTES)
+                            .getOrNull()
+                            ?.firstOrNull() // sorted newest first by the repository
                     if (latest == null) {
-                        Toast.makeText(
-                            context,
-                            "No recent unlock found (is the key saved?)",
-                            Toast.LENGTH_LONG
-                        ).show()
+                        Toast
+                            .makeText(
+                                context,
+                                "No recent unlock found (is the key saved?)",
+                                Toast.LENGTH_LONG,
+                            ).show()
                     } else {
                         AndroidUnlockNotifier(context).notifyNewUnlocks(listOf(latest))
                     }
                 }
-            }
+            },
         ) {
             Text("Notify my latest unlock")
         }

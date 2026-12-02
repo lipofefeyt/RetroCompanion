@@ -24,7 +24,6 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModelTest {
-
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
@@ -33,89 +32,100 @@ class ProfileViewModelTest {
     private fun emptyCache() = ResponseCache(FakeCacheDao())
 
     @Test
-    fun `missing credentials sets status to Missing`() = runTest(mainDispatcherRule.dispatcher) {
-        val viewModel = ProfileViewModel(
-            Application(),
-            FakeUserCredentialsSource(UserCredentials()),
-            RetroAchievementsRepository(FakeRetroAchievementsApi()),
-            emptyCache()
-        )
+    fun `missing credentials sets status to Missing`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val viewModel =
+                ProfileViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(UserCredentials()),
+                    RetroAchievementsRepository(FakeRetroAchievementsApi()),
+                    emptyCache(),
+                )
 
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        assertEquals(CredentialsStatus.Missing, viewModel.uiState.value.credentialsStatus)
-    }
-
-    @Test
-    fun `valid credentials load the profile summary`() = runTest(mainDispatcherRule.dispatcher) {
-        val summary = UserProfileSummary(user = "sample_user", totalPoints = 1000, totalTruePoints = 2500, rank = 42)
-        val api = FakeRetroAchievementsApi(userSummaryResult = { summary })
-        val viewModel = ProfileViewModel(
-            Application(),
-            FakeUserCredentialsSource(sampleCredentials),
-            RetroAchievementsRepository(api),
-            emptyCache()
-        )
-
-        advanceUntilIdle()
-
-        val state = viewModel.uiState.value
-        assertEquals(CredentialsStatus.Present, state.credentialsStatus)
-        assertEquals(SectionState.Success(summary), state.profile)
-    }
+            assertEquals(CredentialsStatus.Missing, viewModel.uiState.value.credentialsStatus)
+        }
 
     @Test
-    fun `network failure keeps showing cached profile instead of erroring`() = runTest(mainDispatcherRule.dispatcher) {
-        val cachedSummary = UserProfileSummary(user = "sample_user", totalPoints = 500)
-        val cache = emptyCache()
-        cache.write(CacheKeys.userSummary(sampleCredentials.username), cachedSummary)
-        val api = FakeRetroAchievementsApi(userSummaryResult = { throw httpException(500) })
-        val viewModel = ProfileViewModel(
-            Application(),
-            FakeUserCredentialsSource(sampleCredentials),
-            RetroAchievementsRepository(api),
-            cache
-        )
+    fun `valid credentials load the profile summary`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val summary =
+                UserProfileSummary(user = "sample_user", totalPoints = 1000, totalTruePoints = 2500, rank = 42)
+            val api = FakeRetroAchievementsApi(userSummaryResult = { summary })
+            val viewModel =
+                ProfileViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    emptyCache(),
+                )
 
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        val state = viewModel.uiState.value.profile
-        assertTrue(state is SectionState.Success)
-        assertTrue((state as SectionState.Success).isStale)
-        assertEquals(cachedSummary, state.data)
-    }
-
-    @Test
-    fun `successful fetch writes the profile to the cache`() = runTest(mainDispatcherRule.dispatcher) {
-        val summary = UserProfileSummary(user = "sample_user", totalPoints = 10)
-        val cacheDao = FakeCacheDao()
-        val api = FakeRetroAchievementsApi(userSummaryResult = { summary })
-        val viewModel = ProfileViewModel(
-            Application(),
-            FakeUserCredentialsSource(sampleCredentials),
-            RetroAchievementsRepository(api),
-            ResponseCache(cacheDao)
-        )
-
-        advanceUntilIdle()
-
-        assertNotNull(cacheDao.get(CacheKeys.userSummary(sampleCredentials.username)))
-    }
+            val state = viewModel.uiState.value
+            assertEquals(CredentialsStatus.Present, state.credentialsStatus)
+            assertEquals(SectionState.Success(summary), state.profile)
+        }
 
     @Test
-    fun `a rejected key from the API produces an invalid-key error`() = runTest(mainDispatcherRule.dispatcher) {
-        val api = FakeRetroAchievementsApi(userSummaryResult = { throw httpException(401) })
-        val viewModel = ProfileViewModel(
-            Application(),
-            FakeUserCredentialsSource(sampleCredentials),
-            RetroAchievementsRepository(api),
-            emptyCache()
-        )
+    fun `network failure keeps showing cached profile instead of erroring`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val cachedSummary = UserProfileSummary(user = "sample_user", totalPoints = 500)
+            val cache = emptyCache()
+            cache.write(CacheKeys.userSummary(sampleCredentials.username), cachedSummary)
+            val api = FakeRetroAchievementsApi(userSummaryResult = { throw httpException(500) })
+            val viewModel =
+                ProfileViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    cache,
+                )
 
-        advanceUntilIdle()
+            advanceUntilIdle()
 
-        val state = viewModel.uiState.value.profile
-        assertTrue(state is SectionState.Error)
-        assertTrue((state as SectionState.Error).isInvalidApiKey)
-    }
+            val state = viewModel.uiState.value.profile
+            assertTrue(state is SectionState.Success)
+            assertTrue((state as SectionState.Success).isStale)
+            assertEquals(cachedSummary, state.data)
+        }
+
+    @Test
+    fun `successful fetch writes the profile to the cache`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val summary = UserProfileSummary(user = "sample_user", totalPoints = 10)
+            val cacheDao = FakeCacheDao()
+            val api = FakeRetroAchievementsApi(userSummaryResult = { summary })
+            val viewModel =
+                ProfileViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    ResponseCache(cacheDao),
+                )
+
+            advanceUntilIdle()
+
+            assertNotNull(cacheDao.get(CacheKeys.userSummary(sampleCredentials.username)))
+        }
+
+    @Test
+    fun `a rejected key from the API produces an invalid-key error`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val api = FakeRetroAchievementsApi(userSummaryResult = { throw httpException(401) })
+            val viewModel =
+                ProfileViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(sampleCredentials),
+                    RetroAchievementsRepository(api),
+                    emptyCache(),
+                )
+
+            advanceUntilIdle()
+
+            val state = viewModel.uiState.value.profile
+            assertTrue(state is SectionState.Error)
+            assertTrue((state as SectionState.Error).isInvalidApiKey)
+        }
 }

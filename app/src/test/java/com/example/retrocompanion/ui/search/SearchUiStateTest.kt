@@ -7,22 +7,24 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SearchUiStateTest {
+    private val games =
+        listOf(
+            GameProgressSummary(gameId = 1, title = "Super Mario Bros."),
+            GameProgressSummary(gameId = 2, title = "Sonic the Hedgehog"),
+        )
 
-    private val games = listOf(
-        GameProgressSummary(gameId = 1, title = "Super Mario Bros."),
-        GameProgressSummary(gameId = 2, title = "Sonic the Hedgehog")
-    )
+    private val unlocks =
+        listOf(
+            RecentUnlock(achievementId = 1, title = "Mushroom Kingdom Hero", gameId = 1),
+            RecentUnlock(achievementId = 2, title = "Speedster", gameId = 2),
+        )
 
-    private val unlocks = listOf(
-        RecentUnlock(achievementId = 1, title = "Mushroom Kingdom Hero", gameId = 1),
-        RecentUnlock(achievementId = 2, title = "Speedster", gameId = 2)
-    )
-
-    private fun state(query: String) = SearchUiState(
-        query = query,
-        games = SectionState.Success(games),
-        recentUnlocks = SectionState.Success(unlocks)
-    )
+    private fun state(query: String) =
+        SearchUiState(
+            query = query,
+            games = SectionState.Success(games),
+            recentUnlocks = SectionState.Success(unlocks),
+        )
 
     @Test
     fun `blank query returns no results from either section`() {
@@ -52,11 +54,12 @@ class SearchUiStateTest {
 
     @Test
     fun `non-success section states never contribute results`() {
-        val uiState = SearchUiState(
-            query = "mario",
-            games = SectionState.Loading,
-            recentUnlocks = SectionState.Error(message = "failed", isInvalidApiKey = false)
-        )
+        val uiState =
+            SearchUiState(
+                query = "mario",
+                games = SectionState.Loading,
+                recentUnlocks = SectionState.Error(message = "failed", isInvalidApiKey = false),
+            )
         assertEquals(emptyList<GameProgressSummary>(), uiState.filteredGames)
         assertEquals(emptyList<RecentUnlock>(), uiState.filteredUnlocks)
     }

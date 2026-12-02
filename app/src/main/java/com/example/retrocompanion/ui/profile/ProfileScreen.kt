@@ -38,8 +38,8 @@ import com.example.retrocompanion.ui.components.MissingCredentialsScreen
 import com.example.retrocompanion.ui.components.NetworkImage
 import com.example.retrocompanion.ui.components.RefreshCompletionHaptic
 import com.example.retrocompanion.ui.components.SectionErrorCard
-import com.example.retrocompanion.ui.components.StatTile
 import com.example.retrocompanion.ui.components.StaleDataBanner
+import com.example.retrocompanion.ui.components.StatTile
 import com.example.retrocompanion.ui.components.formatRelativeTime
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,7 +47,7 @@ import com.example.retrocompanion.ui.components.formatRelativeTime
 fun ProfileScreen(
     viewModel: ProfileViewModel,
     onNavigateToSettings: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     RefreshCompletionHaptic(isRefreshing = uiState.isRefreshing)
@@ -56,19 +56,21 @@ fun ProfileScreen(
         topBar = {
             TopAppBar(
                 title = { Text(text = "Profile", fontWeight = FontWeight.Bold) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
             )
         },
-        modifier = modifier
+        modifier = modifier,
     ) { innerPadding ->
         Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            color = MaterialTheme.colorScheme.background
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            color = MaterialTheme.colorScheme.background,
         ) {
             when (uiState.credentialsStatus) {
                 CredentialsStatus.Resolving -> LoadingScreen(message = "Loading…")
@@ -77,28 +79,33 @@ fun ProfileScreen(
                     PullToRefreshBox(
                         isRefreshing = uiState.isRefreshing,
                         onRefresh = { viewModel.refresh() },
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
                     ) {
                         when (val state = uiState.profile) {
                             is SectionState.Loading -> LoadingScreen(message = "Loading your profile…")
 
-                            is SectionState.Error -> Column(modifier = Modifier.padding(16.dp)) {
-                                SectionErrorCard(
-                                    message = state.message,
-                                    showGoToSettings = state.isInvalidApiKey,
-                                    onRetry = { viewModel.retry() },
-                                    onGoToSettings = onNavigateToSettings
-                                )
-                            }
+                            is SectionState.Error ->
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    SectionErrorCard(
+                                        message = state.message,
+                                        showGoToSettings = state.isInvalidApiKey,
+                                        onRetry = { viewModel.retry() },
+                                        onGoToSettings = onNavigateToSettings,
+                                    )
+                                }
 
                             is SectionState.Success -> {
                                 LazyColumn(
                                     modifier = Modifier.fillMaxSize(),
                                     contentPadding = PaddingValues(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     if (state.isStale && state.cachedAtMillis != null) {
-                                        item { StaleDataBanner(relativeTime = formatRelativeTime(state.cachedAtMillis)) }
+                                        item {
+                                            StaleDataBanner(
+                                                relativeTime = formatRelativeTime(state.cachedAtMillis),
+                                            )
+                                        }
                                     }
                                     item { ProfileHeader(summary = state.data) }
                                 }
@@ -112,46 +119,52 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun ProfileHeader(summary: UserProfileSummary, modifier: Modifier = Modifier) {
+private fun ProfileHeader(
+    summary: UserProfileSummary,
+    modifier: Modifier = Modifier,
+) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        ),
-        shape = MaterialTheme.shapes.medium
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            ),
+        shape = MaterialTheme.shapes.medium,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             NetworkImage(
                 url = summary.avatarUrl,
                 contentDescription = summary.user,
                 placeholderGlyph = "👤",
-                modifier = Modifier
-                    .size(96.dp)
-                    .clip(CircleShape)
+                modifier =
+                    Modifier
+                        .size(96.dp)
+                        .clip(CircleShape),
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = summary.user,
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
             summary.motto?.takeIf { it.isNotBlank() }?.let { motto ->
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = motto,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 StatTile(label = "Points", value = summary.totalPoints.toString())
                 StatTile(label = "True Points", value = summary.totalTruePoints.toString())

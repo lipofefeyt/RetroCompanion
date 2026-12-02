@@ -6,24 +6,18 @@ import com.google.gson.annotations.SerializedName
 data class GameProgressSummary(
     @SerializedName(value = "GameID", alternate = ["gameID", "gameId"])
     val gameId: Int = 0,
-
     @SerializedName(value = "Title", alternate = ["title"])
     val title: String = "",
-
     @SerializedName(value = "ConsoleName", alternate = ["consoleName"])
     val consoleName: String? = null,
-
     @SerializedName(value = "ImageIcon", alternate = ["imageIcon"])
     val imageIcon: String? = null,
-
     @SerializedName(value = "MaxPossible", alternate = ["maxPossible"])
     val maxPossible: Int = 0,
-
     @SerializedName(value = "NumAwarded", alternate = ["numAwarded"])
     val numAwarded: Int = 0,
-
     @SerializedName(value = "NumAwardedHardcore", alternate = ["numAwardedHardcore"])
-    val numAwardedHardcore: Int = 0
+    val numAwardedHardcore: Int = 0,
 ) {
     val iconUrl: String
         get() = resolveMediaUrl(imageIcon)
@@ -42,10 +36,8 @@ data class GameProgressSummary(
 data class UserCompletionProgressPage(
     @SerializedName(value = "Count", alternate = ["count"])
     val count: Int = 0,
-
     @SerializedName(value = "Total", alternate = ["total"])
     val total: Int = 0,
-
     @SerializedName(value = "Results", alternate = ["results"])
-    val results: List<GameProgressSummary> = emptyList()
+    val results: List<GameProgressSummary> = emptyList(),
 )

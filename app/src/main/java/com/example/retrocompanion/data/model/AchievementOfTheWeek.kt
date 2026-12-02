@@ -13,27 +13,20 @@ import java.util.TimeZone
 data class AchievementOfTheWeekResponse(
     @SerializedName(value = "Achievement", alternate = ["achievement"])
     val achievement: AotwAchievement? = null,
-
     @SerializedName(value = "Console", alternate = ["console"])
     val console: AotwNamed? = null,
-
     @SerializedName(value = "Game", alternate = ["game"])
     val game: AotwNamed? = null,
-
     @SerializedName(value = "StartAt", alternate = ["startAt"])
     val startAt: String? = null,
-
     @SerializedName(value = "TotalPlayers", alternate = ["totalPlayers"])
     val totalPlayers: Int = 0,
-
     @SerializedName(value = "Unlocks", alternate = ["unlocks"])
     val unlocks: List<AotwUnlock>? = null,
-
     @SerializedName(value = "UnlocksCount", alternate = ["unlocksCount"])
     val unlocksCount: Int = 0,
-
     @SerializedName(value = "UnlocksHardcoreCount", alternate = ["unlocksHardcoreCount"])
-    val unlocksHardcoreCount: Int = 0
+    val unlocksHardcoreCount: Int = 0,
 ) {
     /** The compact summary for [username], or null if the response has no achievement in it. */
     fun toSummary(username: String): AchievementOfTheWeek? {
@@ -51,8 +44,9 @@ data class AchievementOfTheWeekResponse(
             totalPlayers = totalPlayers,
             unlocksCount = unlocksCount,
             unlocksHardcoreCount = unlocksHardcoreCount,
-            unlockedByUser = username.isNotBlank() &&
-                unlocks.orEmpty().any { it.user.equals(username, ignoreCase = true) }
+            unlockedByUser =
+                username.isNotBlank() &&
+                    unlocks.orEmpty().any { it.user.equals(username, ignoreCase = true) },
         )
     }
 }
@@ -60,33 +54,28 @@ data class AchievementOfTheWeekResponse(
 data class AotwAchievement(
     @SerializedName(value = "ID", alternate = ["id"])
     val id: Int = 0,
-
     @SerializedName(value = "Title", alternate = ["title"])
     val title: String = "",
-
     @SerializedName(value = "Description", alternate = ["description"])
     val description: String? = null,
-
     @SerializedName(value = "Points", alternate = ["points"])
     val points: Int = 0,
-
     /** Not in the documented response; used if the live response happens to include it. */
     @SerializedName(value = "BadgeName", alternate = ["badgeName"])
-    val badgeName: String? = null
+    val badgeName: String? = null,
 )
 
 /** `Console` and `Game` are both `{ "ID": .., "Title": .. }`. */
 data class AotwNamed(
     @SerializedName(value = "ID", alternate = ["id"])
     val id: Int = 0,
-
     @SerializedName(value = "Title", alternate = ["title"])
-    val title: String? = null
+    val title: String? = null,
 )
 
 data class AotwUnlock(
     @SerializedName(value = "User", alternate = ["user"])
-    val user: String? = null
+    val user: String? = null,
 )
 
 /**
@@ -108,7 +97,7 @@ data class AchievementOfTheWeek(
     val unlocksCount: Int,
     val unlocksHardcoreCount: Int,
     /** True only if the signed-in user was found in the response's unlock list. */
-    val unlockedByUser: Boolean
+    val unlockedByUser: Boolean,
 ) {
     val badgeUrl: String
         get() = badgeName?.let { "https://media.retroachievements.org/Badge/$it.png" }.orEmpty()
@@ -122,10 +111,12 @@ data class AchievementOfTheWeek(
         val day = startAt?.take(10) ?: return null
         return try {
             val utc = TimeZone.getTimeZone("UTC")
-            val parsed = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
-                timeZone = utc
-                isLenient = false
-            }.parse(day) ?: return null
+            val parsed =
+                SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                    .apply {
+                        timeZone = utc
+                        isLenient = false
+                    }.parse(day) ?: return null
             SimpleDateFormat("MMM d, yyyy", locale).apply { timeZone = utc }.format(parsed)
         } catch (_: Exception) {
             null

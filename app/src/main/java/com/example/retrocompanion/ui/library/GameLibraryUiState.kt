@@ -8,12 +8,18 @@ import com.example.retrocompanion.ui.common.SectionState
 /** Progress of importing the site's Want to Play list into the local wishlist. */
 sealed interface WishlistImportState {
     data object Idle : WishlistImportState
+
     data object Running : WishlistImportState
 
     /** [added] games were new; [alreadyPresent] were already on the wishlist. */
-    data class Done(val added: Int, val alreadyPresent: Int) : WishlistImportState
+    data class Done(
+        val added: Int,
+        val alreadyPresent: Int,
+    ) : WishlistImportState
 
-    data class Failed(val message: String) : WishlistImportState
+    data class Failed(
+        val message: String,
+    ) : WishlistImportState
 }
 
 data class GameLibraryUiState(
@@ -24,7 +30,7 @@ data class GameLibraryUiState(
     val wishlistEntries: List<WishlistEntry> = emptyList(),
     val showWishlistOnly: Boolean = false,
     val wishlistImport: WishlistImportState = WishlistImportState.Idle,
-    val games: SectionState<List<GameProgressSummary>> = SectionState.Loading
+    val games: SectionState<List<GameProgressSummary>> = SectionState.Loading,
 ) {
     val wishlistGameIds: Set<Int>
         get() = wishlistEntries.mapTo(HashSet()) { it.gameId }
@@ -62,5 +68,5 @@ data class GameLibraryUiState(
 /** A wishlist entry plus the user's progress in it, if the game is in their library. */
 data class WishlistItem(
     val entry: WishlistEntry,
-    val progress: GameProgressSummary?
+    val progress: GameProgressSummary?,
 )

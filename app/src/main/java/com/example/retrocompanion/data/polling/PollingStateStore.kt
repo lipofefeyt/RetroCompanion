@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 /** Persistence for [PollingState]; an interface so the poller can be tested with a fake. */
 interface PollingStateStore {
     suspend fun load(): PollingState
+
     suspend fun save(state: PollingState)
 }
 
@@ -33,9 +34,8 @@ fun decodePollingState(json: String?): PollingState {
 fun encodePollingState(state: PollingState): String = gson.toJson(state)
 
 class DataStorePollingStateStore(
-    private val dataStore: DataStore<Preferences>
+    private val dataStore: DataStore<Preferences>,
 ) : PollingStateStore {
-
     constructor(context: Context) : this(context.applicationContext.pollingDataStore)
 
     override suspend fun load(): PollingState = decodePollingState(dataStore.data.first()[stateKey])

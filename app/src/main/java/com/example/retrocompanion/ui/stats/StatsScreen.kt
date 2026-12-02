@@ -67,7 +67,7 @@ fun StatsScreen(
     viewModel: StatsViewModel,
     onNavigateToSettings: () -> Unit,
     onGameClick: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     RefreshCompletionHaptic(isRefreshing = uiState.isRefreshing)
@@ -76,19 +76,21 @@ fun StatsScreen(
         topBar = {
             TopAppBar(
                 title = { Text(text = "Stats", fontWeight = FontWeight.Bold) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
             )
         },
-        modifier = modifier
+        modifier = modifier,
     ) { innerPadding ->
         Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            color = MaterialTheme.colorScheme.background
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            color = MaterialTheme.colorScheme.background,
         ) {
             when (uiState.credentialsStatus) {
                 CredentialsStatus.Resolving -> LoadingScreen(message = "Loading…")
@@ -97,24 +99,24 @@ fun StatsScreen(
                     PullToRefreshBox(
                         isRefreshing = uiState.isRefreshing,
                         onRefresh = { viewModel.refresh() },
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
                     ) {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             pointsSection(state = uiState.profile)
                             activitySection(
                                 state = uiState.activity,
                                 onRetry = { viewModel.retry() },
-                                onGoToSettings = onNavigateToSettings
+                                onGoToSettings = onNavigateToSettings,
                             )
                             libraryStatsSection(
                                 state = uiState.libraryStats,
                                 onRetry = { viewModel.retry() },
                                 onGoToSettings = onNavigateToSettings,
-                                onGameClick = onGameClick
+                                onGameClick = onGameClick,
                             )
                         }
                     }
@@ -124,23 +126,23 @@ fun StatsScreen(
     }
 }
 
-private fun LazyListScope.pointsSection(
-    state: SectionState<UserProfileSummary>
-) {
+private fun LazyListScope.pointsSection(state: SectionState<UserProfileSummary>) {
     val success = state as? SectionState.Success ?: return
     item {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-            ),
-            shape = MaterialTheme.shapes.medium
+            colors =
+                CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                ),
+            shape = MaterialTheme.shapes.medium,
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 StatTile(label = "Points", value = success.data.totalPoints.toString())
                 StatTile(label = "True Points", value = success.data.totalTruePoints.toString())
@@ -153,18 +155,19 @@ private fun LazyListScope.pointsSection(
 private fun LazyListScope.activitySection(
     state: SectionState<UnlockActivity>,
     onRetry: () -> Unit,
-    onGoToSettings: () -> Unit
+    onGoToSettings: () -> Unit,
 ) {
     when (state) {
         is SectionState.Loading -> item { LoadingScreen(message = "Loading your unlock activity…") }
-        is SectionState.Error -> item {
-            SectionErrorCard(
-                message = state.message,
-                showGoToSettings = state.isInvalidApiKey,
-                onRetry = onRetry,
-                onGoToSettings = onGoToSettings
-            )
-        }
+        is SectionState.Error ->
+            item {
+                SectionErrorCard(
+                    message = state.message,
+                    showGoToSettings = state.isInvalidApiKey,
+                    onRetry = onRetry,
+                    onGoToSettings = onGoToSettings,
+                )
+            }
 
         is SectionState.Success -> {
             if (state.isStale && state.cachedAtMillis != null) {
@@ -176,25 +179,29 @@ private fun LazyListScope.activitySection(
 }
 
 @Composable
-private fun ActivityCard(activity: UnlockActivity, modifier: Modifier = Modifier) {
+private fun ActivityCard(
+    activity: UnlockActivity,
+    modifier: Modifier = Modifier,
+) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-        ),
-        shape = MaterialTheme.shapes.medium
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+            ),
+        shape = MaterialTheme.shapes.medium,
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = "Unlock Activity",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
             )
             Spacer(modifier = Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 StatTile(label = "Current Streak", value = daysLabel(activity.currentStreak))
                 StatTile(label = "Longest Streak", value = daysLabel(activity.longestStreak))
@@ -204,10 +211,11 @@ private fun ActivityCard(activity: UnlockActivity, modifier: Modifier = Modifier
             UnlockHeatmap(weeks = activity.weeks)
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "${activity.totalUnlocks} unlocks in the last ${activity.windowDays / 7} weeks. " +
-                    "Days follow your device time zone; longest streak is within this period.",
+                text =
+                    "${activity.totalUnlocks} unlocks in the last ${activity.windowDays / 7} weeks. " +
+                        "Days follow your device time zone; longest streak is within this period.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -216,51 +224,60 @@ private fun ActivityCard(activity: UnlockActivity, modifier: Modifier = Modifier
 private fun daysLabel(days: Int): String = if (days == 1) "1 day" else "$days days"
 
 @Composable
-internal fun UnlockHeatmap(weeks: List<HeatmapWeek>, modifier: Modifier = Modifier) {
+internal fun UnlockHeatmap(
+    weeks: List<HeatmapWeek>,
+    modifier: Modifier = Modifier,
+) {
     if (weeks.isEmpty()) return
-    val dateFormat = remember {
-        SimpleDateFormat("MMM d", Locale.getDefault()).apply { timeZone = TimeZone.getTimeZone("UTC") }
-    }
+    val dateFormat =
+        remember {
+            SimpleDateFormat("MMM d", Locale.getDefault()).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        }
     val primary = MaterialTheme.colorScheme.primary
     val empty = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     BoxWithConstraints(
         modifier = modifier.fillMaxWidth(),
-        contentAlignment = Alignment.TopCenter
+        contentAlignment = Alignment.TopCenter,
     ) {
         // Every cell gets the same whole number of pixels. Sharing the width by weight hands the
         // leftover pixels to some columns only, which makes their rows drift out of line.
-        val cellSize = with(LocalDensity.current) {
-            val gaps = HEATMAP_GAP.roundToPx() * (weeks.size - 1)
-            ((constraints.maxWidth - gaps) / weeks.size).coerceAtLeast(0).toDp()
-        }
+        val cellSize =
+            with(LocalDensity.current) {
+                val gaps = HEATMAP_GAP.roundToPx() * (weeks.size - 1)
+                ((constraints.maxWidth - gaps) / weeks.size).coerceAtLeast(0).toDp()
+            }
         Row(horizontalArrangement = Arrangement.spacedBy(HEATMAP_GAP)) {
             weeks.forEach { week ->
                 val label = dateFormat.format(Date(week.startEpochDay * 86_400_000L))
-                val description = when (week.totalUnlocks) {
-                    0 -> "Week of $label: no unlocks"
-                    1 -> "Week of $label: 1 unlock on 1 day"
-                    else -> "Week of $label: ${week.totalUnlocks} unlocks on ${week.activeDays} days"
-                }
+                val description =
+                    when (week.totalUnlocks) {
+                        0 -> "Week of $label: no unlocks"
+                        1 -> "Week of $label: 1 unlock on 1 day"
+                        else -> "Week of $label: ${week.totalUnlocks} unlocks on ${week.activeDays} days"
+                    }
                 // One TalkBack stop per week instead of seven unlabeled squares.
                 Column(
-                    modifier = Modifier.semantics(mergeDescendants = true) {
-                        contentDescription = description
-                    },
-                    verticalArrangement = Arrangement.spacedBy(HEATMAP_GAP)
+                    modifier =
+                        Modifier.semantics(mergeDescendants = true) {
+                            contentDescription = description
+                        },
+                    verticalArrangement = Arrangement.spacedBy(HEATMAP_GAP),
                 ) {
                     week.days.forEach { day ->
                         Box(
-                            modifier = Modifier
-                                .size(cellSize)
-                                .clearAndSetSemantics { }
-                                .background(
-                                    color = when {
-                                        day == null -> Color.Transparent
-                                        day.level == 0 -> empty
-                                        else -> primary.copy(alpha = 0.25f + 0.2f * (day.level - 1))
-                                    },
-                                    shape = RoundedCornerShape(2.dp)
-                                )
+                            modifier =
+                                Modifier
+                                    .size(cellSize)
+                                    .clearAndSetSemantics { }
+                                    .background(
+                                        color =
+                                            when {
+                                                day == null -> Color.Transparent
+                                                day.level == 0 -> empty
+                                                else -> primary.copy(alpha = 0.25f + 0.2f * (day.level - 1))
+                                            },
+                                        shape = RoundedCornerShape(2.dp),
+                                    ),
                         )
                     }
                 }
@@ -275,18 +292,19 @@ private fun LazyListScope.libraryStatsSection(
     state: SectionState<LibraryStats>,
     onRetry: () -> Unit,
     onGoToSettings: () -> Unit,
-    onGameClick: (Int) -> Unit
+    onGameClick: (Int) -> Unit,
 ) {
     when (state) {
         is SectionState.Loading -> item { LoadingScreen(message = "Loading your library stats…") }
-        is SectionState.Error -> item {
-            SectionErrorCard(
-                message = state.message,
-                showGoToSettings = state.isInvalidApiKey,
-                onRetry = onRetry,
-                onGoToSettings = onGoToSettings
-            )
-        }
+        is SectionState.Error ->
+            item {
+                SectionErrorCard(
+                    message = state.message,
+                    showGoToSettings = state.isInvalidApiKey,
+                    onRetry = onRetry,
+                    onGoToSettings = onGoToSettings,
+                )
+            }
 
         is SectionState.Success -> {
             if (state.isStale && state.cachedAtMillis != null) {
@@ -296,24 +314,28 @@ private fun LazyListScope.libraryStatsSection(
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                    ),
-                    shape = MaterialTheme.shapes.medium
+                    colors =
+                        CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                        ),
+                    shape = MaterialTheme.shapes.medium,
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
+                            horizontalArrangement = Arrangement.SpaceEvenly,
                         ) {
                             StatTile(label = "Games", value = stats.totalGames.toString())
-                            StatTile(label = "Achievements", value = "${stats.totalAchievementsEarned} / ${stats.totalAchievementsPossible}")
+                            StatTile(
+                                label = "Achievements",
+                                value = "${stats.totalAchievementsEarned} / ${stats.totalAchievementsPossible}",
+                            )
                             StatTile(label = "Completion", value = "${stats.overallCompletionPercent}%")
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
+                            horizontalArrangement = Arrangement.SpaceEvenly,
                         ) {
                             StatTile(label = "Hardcore Ratio", value = "${stats.hardcoreRatioPercent}%")
                             StatTile(label = "Mastered", value = stats.masteredGamesCount.toString())
@@ -328,7 +350,7 @@ private fun LazyListScope.libraryStatsSection(
                         text = "Closest to Mastery",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
                 items(items = stats.closestToMastery, key = { "closest-${it.gameId}" }) { game ->
@@ -340,7 +362,7 @@ private fun LazyListScope.libraryStatsSection(
                     text = "By Console",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
             items(items = stats.byConsole, key = { it.consoleName }) { console ->
@@ -354,35 +376,38 @@ private fun LazyListScope.libraryStatsSection(
 private fun ClosestToMasteryRow(
     game: GameProgressSummary,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val remaining = game.maxPossible - game.numAwarded
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-        ),
-        shape = MaterialTheme.shapes.medium
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+            ),
+        shape = MaterialTheme.shapes.medium,
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             NetworkImage(
                 url = game.iconUrl,
                 contentDescription = game.title,
                 placeholderGlyph = "🎮",
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier.size(48.dp),
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
                         text = game.title,
@@ -390,28 +415,29 @@ private fun ClosestToMasteryRow(
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "${game.progressPercentage}%",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
                 Text(
                     text = if (remaining == 1) "1 achievement left" else "$remaining achievements left",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 LinearProgressIndicator(
                     progress = { game.progressFraction },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(6.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .height(6.dp),
                     color = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
                 )
             }
         }
@@ -419,38 +445,43 @@ private fun ClosestToMasteryRow(
 }
 
 @Composable
-private fun ConsoleStatsRow(console: ConsoleStats, modifier: Modifier = Modifier) {
+private fun ConsoleStatsRow(
+    console: ConsoleStats,
+    modifier: Modifier = Modifier,
+) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-        ),
-        shape = MaterialTheme.shapes.medium
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+            ),
+        shape = MaterialTheme.shapes.medium,
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
                     text = "${console.consoleName} (${console.gameCount})",
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
                 Text(
                     text = "${console.avgCompletionPercent}%",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
             Spacer(modifier = Modifier.height(6.dp))
             LinearProgressIndicator(
                 progress = { console.avgCompletionPercent / 100f },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(6.dp),
                 color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f)
+                trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
             )
         }
     }

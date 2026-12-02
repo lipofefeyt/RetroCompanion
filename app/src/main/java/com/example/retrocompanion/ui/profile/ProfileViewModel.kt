@@ -21,79 +21,82 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class ProfileViewModel @JvmOverloads constructor(
-    application: Application,
-    private val userPreferencesRepository: UserCredentialsSource = UserPreferencesRepository(application),
-    private val repository: RetroAchievementsRepository = RetroAchievementsRepository(),
-    private val responseCache: ResponseCache = ResponseCache(DataStoreCacheDao(application))
-) : AndroidViewModel(application) {
+class ProfileViewModel
+    @JvmOverloads
+    constructor(
+        application: Application,
+        private val userPreferencesRepository: UserCredentialsSource = UserPreferencesRepository(application),
+        private val repository: RetroAchievementsRepository = RetroAchievementsRepository(),
+        private val responseCache: ResponseCache = ResponseCache(DataStoreCacheDao(application)),
+    ) : AndroidViewModel(application) {
+        private val _uiState = MutableStateFlow(ProfileUiState())
+        val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
-    private val _uiState = MutableStateFlow(ProfileUiState())
-    val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+        private var currentCredentials: UserCredentials = UserCredentials()
 
-    private var currentCredentials: UserCredentials = UserCredentials()
-
-    init {
-        viewModelScope.launch {
-            userPreferencesRepository.userCredentialsFlow.collectLatest { credentials ->
-                currentCredentials = credentials
-                if (!credentials.isValid) {
-                    _uiState.update { ProfileUiState(credentialsStatus = CredentialsStatus.Missing) }
-                } else {
-                    _uiState.update { it.copy(credentialsStatus = CredentialsStatus.Present) }
-                    loadProfile(credentials)
+        init {
+            viewModelScope.launch {
+                userPreferencesRepository.userCredentialsFlow.collectLatest { credentials ->
+                    currentCredentials = credentials
+                    if (!credentials.isValid) {
+                        _uiState.update { ProfileUiState(credentialsStatus = CredentialsStatus.Missing) }
+                    } else {
+                        _uiState.update { it.copy(credentialsStatus = CredentialsStatus.Present) }
+                        loadProfile(credentials)
+                    }
                 }
             }
         }
-    }
 
-    fun refresh() {
-        if (!currentCredentials.isValid) {
-            _uiState.update { it.copy(credentialsStatus = CredentialsStatus.Missing) }
-            return
-        }
-        viewModelScope.launch {
-            _uiState.update { it.copy(isRefreshing = true) }
-            loadProfile(currentCredentials)
-            _uiState.update { it.copy(isRefreshing = false) }
-        }
-    }
-
-    fun retry() {
-        val credentials = currentCredentials
-        if (!credentials.isValid) return
-        viewModelScope.launch { loadProfile(credentials) }
-    }
-
-    private suspend fun loadProfile(credentials: UserCredentials) {
-        val cacheKey = CacheKeys.userSummary(credentials.username)
-        val cached = responseCache.read<UserProfileSummary>(cacheKey, UserProfileSummary::class.java)
-        _uiState.update {
-            it.copy(
-                profile = if (cached != null) {
-                    SectionState.Success(cached.data, isStale = true, cachedAtMillis = cached.timestampMillis)
-                } else {
-                    SectionState.Loading
-                }
-            )
+        fun refresh() {
+            if (!currentCredentials.isValid) {
+                _uiState.update { it.copy(credentialsStatus = CredentialsStatus.Missing) }
+                return
+            }
+            viewModelScope.launch {
+                _uiState.update { it.copy(isRefreshing = true) }
+                loadProfile(currentCredentials)
+                _uiState.update { it.copy(isRefreshing = false) }
+            }
         }
 
-        val result = repository.getUserSummary(credentials)
-        val newState = if (result.isSuccess) {
-            val data = result.getOrThrow()
-            responseCache.write(cacheKey, data)
-            SectionState.Success(data, isStale = false)
-        } else {
-            val error = result.exceptionOrNull()!!
-            if (cached != null) {
-                SectionState.Success(cached.data, isStale = true, cachedAtMillis = cached.timestampMillis)
-            } else {
-                SectionState.Error(
-                    message = error.localizedMessage ?: "Failed to load your profile.",
-                    isInvalidApiKey = error is RetroApiException.InvalidApiKey
+        fun retry() {
+            val credentials = currentCredentials
+            if (!credentials.isValid) return
+            viewModelScope.launch { loadProfile(credentials) }
+        }
+
+        private suspend fun loadProfile(credentials: UserCredentials) {
+            val cacheKey = CacheKeys.userSummary(credentials.username)
+            val cached = responseCache.read<UserProfileSummary>(cacheKey, UserProfileSummary::class.java)
+            _uiState.update {
+                it.copy(
+                    profile =
+                        if (cached != null) {
+                            SectionState.Success(cached.data, isStale = true, cachedAtMillis = cached.timestampMillis)
+                        } else {
+                            SectionState.Loading
+                        },
                 )
             }
+
+            val result = repository.getUserSummary(credentials)
+            val newState =
+                if (result.isSuccess) {
+                    val data = result.getOrThrow()
+                    responseCache.write(cacheKey, data)
+                    SectionState.Success(data, isStale = false)
+                } else {
+                    val error = result.exceptionOrNull()!!
+                    if (cached != null) {
+                        SectionState.Success(cached.data, isStale = true, cachedAtMillis = cached.timestampMillis)
+                    } else {
+                        SectionState.Error(
+                            message = error.localizedMessage ?: "Failed to load your profile.",
+                            isInvalidApiKey = error is RetroApiException.InvalidApiKey,
+                        )
+                    }
+                }
+            _uiState.update { it.copy(profile = newState) }
         }
-        _uiState.update { it.copy(profile = newState) }
     }
-}

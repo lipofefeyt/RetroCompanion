@@ -22,7 +22,6 @@ import com.example.retrocompanion.ui.stats.StatsViewModel
 import com.example.retrocompanion.ui.theme.RetroCompanionTheme
 
 class MainActivity : ComponentActivity() {
-
     /** A game to open, set when the app is launched from a notification and cleared once shown. */
     private var pendingGameId by mutableStateOf<Int?>(null)
 
@@ -39,11 +38,12 @@ class MainActivity : ComponentActivity() {
             val searchViewModel: SearchViewModel = viewModel()
 
             val settingsUiState by settingsViewModel.uiState.collectAsState()
-            val darkTheme = when (settingsUiState.themeMode) {
-                ThemeMode.LIGHT -> false
-                ThemeMode.DARK -> true
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
-            }
+            val darkTheme =
+                when (settingsUiState.themeMode) {
+                    ThemeMode.LIGHT -> false
+                    ThemeMode.DARK -> true
+                    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                }
 
             RetroCompanionTheme(darkTheme = darkTheme) {
                 MainScreen(
@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
                     statsViewModel = statsViewModel,
                     searchViewModel = searchViewModel,
                     pendingGameId = pendingGameId,
-                    onPendingGameHandled = { pendingGameId = null }
+                    onPendingGameHandled = { pendingGameId = null },
                 )
             }
         }

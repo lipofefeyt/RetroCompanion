@@ -11,5 +11,5 @@ package com.example.retrocompanion.data.local
 data class CacheEntryEntity(
     val cacheKey: String,
     val json: String,
-    val timestampMillis: Long
+    val timestampMillis: Long,
 )

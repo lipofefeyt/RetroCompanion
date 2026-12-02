@@ -9,14 +9,16 @@ plugins {
 // Release signing comes from a git-ignored keystore.properties (see keystore.properties.example and
 // RELEASING.md). Without it, release builds are simply left unsigned so CI and fresh clones still
 // build. Key material and passwords never belong in source control.
-val keystoreProperties = Properties().apply {
-    val file = rootProject.file("keystore.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
-}
+val keystoreProperties =
+    Properties().apply {
+        val file = rootProject.file("keystore.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
 val hasReleaseSigning = keystoreProperties.isNotEmpty()
 if (hasReleaseSigning) {
-    val missing = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
-        .filter { keystoreProperties.getProperty(it).isNullOrBlank() }
+    val missing =
+        listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+            .filter { keystoreProperties.getProperty(it).isNullOrBlank() }
     require(missing.isEmpty()) { "keystore.properties is missing: ${missing.joinToString()}" }
 }
 

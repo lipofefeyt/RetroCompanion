@@ -3,19 +3,34 @@ package com.example.retrocompanion.data.local
 import com.google.gson.Gson
 import java.lang.reflect.Type
 
-data class Cached<T>(val data: T, val timestampMillis: Long)
+data class Cached<T>(
+    val data: T,
+    val timestampMillis: Long,
+)
 
 /** Builds the "<username>:<category>[:<extra>]" keys this cache's entries are stored under. */
 object CacheKeys {
     fun userSummary(username: String) = "$username:user_summary"
+
     fun recentlyPlayed(username: String) = "$username:recently_played"
+
     fun recentUnlocks(username: String) = "$username:recent_unlocks"
-    fun gameInfo(username: String, gameId: Int) = "$username:game_info:$gameId"
+
+    fun gameInfo(
+        username: String,
+        gameId: Int,
+    ) = "$username:game_info:$gameId"
+
     fun gameLibrary(username: String) = "$username:game_library"
+
     fun achievementOfTheWeek(username: String) = "$username:achievement_of_the_week"
+
     /** [chunkDays] is part of the key because an index only means something for one chunk size. */
-    fun unlockChunk(username: String, chunkDays: Long, chunkIndex: Long) =
-        "$username:unlock_chunk:${chunkDays}d:$chunkIndex"
+    fun unlockChunk(
+        username: String,
+        chunkDays: Long,
+        chunkIndex: Long,
+    ) = "$username:unlock_chunk:${chunkDays}d:$chunkIndex"
 }
 
 /**
@@ -26,10 +41,13 @@ object CacheKeys {
  */
 class ResponseCache(
     private val dao: CacheDao,
-    private val gson: Gson = Gson()
+    private val gson: Gson = Gson(),
 ) {
     @Suppress("UNCHECKED_CAST")
-    suspend fun <T> read(key: String, type: Type): Cached<T>? {
+    suspend fun <T> read(
+        key: String,
+        type: Type,
+    ): Cached<T>? {
         val entry = dao.get(key) ?: return null
         return try {
             Cached(gson.fromJson<Any?>(entry.json, type) as T, entry.timestampMillis)
@@ -38,7 +56,11 @@ class ResponseCache(
         }
     }
 
-    suspend fun write(key: String, value: Any, nowMillis: Long = System.currentTimeMillis()) {
+    suspend fun write(
+        key: String,
+        value: Any,
+        nowMillis: Long = System.currentTimeMillis(),
+    ) {
         dao.upsert(CacheEntryEntity(cacheKey = key, json = gson.toJson(value), timestampMillis = nowMillis))
     }
 

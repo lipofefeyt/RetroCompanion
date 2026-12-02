@@ -27,24 +27,26 @@ import com.example.retrocompanion.ui.components.NetworkImage
 fun AchievementOfTheWeekCard(
     achievement: AchievementOfTheWeek,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val featuredSince = achievement.featuredSinceLabel()
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClickLabel = "Open ${achievement.gameTitle}", onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
-        ),
-        shape = MaterialTheme.shapes.medium
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .clickable(onClickLabel = "Open ${achievement.gameTitle}", onClick = onClick),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f),
+            ),
+        shape = MaterialTheme.shapes.medium,
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Text(
                 text = "Achievement of the Week",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.primary,
             )
             Spacer(modifier = Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -52,7 +54,7 @@ fun AchievementOfTheWeekCard(
                     url = achievement.badgeUrl,
                     contentDescription = achievement.title,
                     placeholderGlyph = "🏆",
-                    modifier = Modifier.size(56.dp)
+                    modifier = Modifier.size(56.dp),
                 )
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
@@ -61,7 +63,7 @@ fun AchievementOfTheWeekCard(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
                     )
                     achievement.description?.let {
                         Text(
@@ -69,35 +71,37 @@ fun AchievementOfTheWeekCard(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = listOfNotNull(
-                    achievement.gameTitle.takeIf { it.isNotBlank() },
-                    achievement.consoleName
-                ).joinToString(" · "),
+                text =
+                    listOfNotNull(
+                        achievement.gameTitle.takeIf { it.isNotBlank() },
+                        achievement.consoleName,
+                    ).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
             )
             achievement.unlockedPercent?.let { percent ->
                 Text(
-                    text = "${achievement.unlocksCount} of ${achievement.totalPlayers} players unlocked it " +
-                        "(${"%.1f".format(percent)}%)",
+                    text =
+                        "${achievement.unlocksCount} of ${achievement.totalPlayers} players unlocked it " +
+                            "(${"%.1f".format(percent)}%)",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             featuredSince?.let {
                 Text(
                     text = "Featured since $it",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             // Only claim it when the user was actually found; the unlock list may be incomplete.
@@ -107,7 +111,7 @@ fun AchievementOfTheWeekCard(
                     text = "✓ You've unlocked this",
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
         }

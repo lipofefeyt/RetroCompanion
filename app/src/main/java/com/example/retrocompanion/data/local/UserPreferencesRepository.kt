@@ -6,13 +6,12 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.retrocompanion.data.model.ThemeMode
 import com.example.retrocompanion.data.model.UserCredentials
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-
-import androidx.datastore.preferences.core.stringSetPreferencesKey
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "retro_user_prefs")
 
@@ -25,7 +24,7 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 fun decodeCredentials(
     encryptedUsername: String?,
     encryptedApiKey: String?,
-    cipher: CredentialsCipher
+    cipher: CredentialsCipher,
 ): UserCredentials {
     if (encryptedUsername.isNullOrEmpty() || encryptedApiKey.isNullOrEmpty()) {
         return UserCredentials()
@@ -37,9 +36,8 @@ fun decodeCredentials(
 
 class UserPreferencesRepository(
     private val context: Context,
-    private val cipher: CredentialsCipher = AndroidKeystoreCredentialsCipherFactory.create(context)
+    private val cipher: CredentialsCipher = AndroidKeystoreCredentialsCipherFactory.create(context),
 ) : UserCredentialsSource {
-
     private object PreferencesKeys {
         val USERNAME = stringPreferencesKey("ra_username_enc")
         val API_KEY = stringPreferencesKey("ra_api_key_enc")
@@ -48,24 +46,29 @@ class UserPreferencesRepository(
         val UNLOCK_NOTIFICATIONS = booleanPreferencesKey("unlock_notifications_enabled")
     }
 
-    override val userCredentialsFlow: Flow<UserCredentials> = context.dataStore.data
-        .map { preferences ->
-            decodeCredentials(
-                encryptedUsername = preferences[PreferencesKeys.USERNAME],
-                encryptedApiKey = preferences[PreferencesKeys.API_KEY],
-                cipher = cipher
-            )
-        }
+    override val userCredentialsFlow: Flow<UserCredentials> =
+        context.dataStore.data
+            .map { preferences ->
+                decodeCredentials(
+                    encryptedUsername = preferences[PreferencesKeys.USERNAME],
+                    encryptedApiKey = preferences[PreferencesKeys.API_KEY],
+                    cipher = cipher,
+                )
+            }
 
-    override val favoriteGameIdsFlow: Flow<Set<Int>> = context.dataStore.data
-        .map { preferences ->
-            preferences[PreferencesKeys.PINNED_GAME_IDS]
-                ?.mapNotNull { it.toIntOrNull() }
-                ?.toSet()
-                .orEmpty()
-        }
+    override val favoriteGameIdsFlow: Flow<Set<Int>> =
+        context.dataStore.data
+            .map { preferences ->
+                preferences[PreferencesKeys.PINNED_GAME_IDS]
+                    ?.mapNotNull { it.toIntOrNull() }
+                    ?.toSet()
+                    .orEmpty()
+            }
 
-    override suspend fun saveUserCredentials(username: String, apiKey: String) {
+    override suspend fun saveUserCredentials(
+        username: String,
+        apiKey: String,
+    ) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.USERNAME] = cipher.encrypt(username.trim())
             preferences[PreferencesKeys.API_KEY] = cipher.encrypt(apiKey.trim())
@@ -81,12 +84,13 @@ class UserPreferencesRepository(
         }
     }
 
-    override val themeModeFlow: Flow<ThemeMode> = context.dataStore.data
-        .map { preferences ->
-            preferences[PreferencesKeys.THEME_MODE]?.let { stored ->
-                runCatching { ThemeMode.valueOf(stored) }.getOrNull()
-            } ?: ThemeMode.SYSTEM
-        }
+    override val themeModeFlow: Flow<ThemeMode> =
+        context.dataStore.data
+            .map { preferences ->
+                preferences[PreferencesKeys.THEME_MODE]?.let { stored ->
+                    runCatching { ThemeMode.valueOf(stored) }.getOrNull()
+                } ?: ThemeMode.SYSTEM
+            }
 
     override suspend fun setThemeMode(mode: ThemeMode) {
         context.dataStore.edit { preferences ->
@@ -94,8 +98,9 @@ class UserPreferencesRepository(
         }
     }
 
-    override val unlockNotificationsEnabledFlow: Flow<Boolean> = context.dataStore.data
-        .map { preferences -> preferences[PreferencesKeys.UNLOCK_NOTIFICATIONS] ?: false }
+    override val unlockNotificationsEnabledFlow: Flow<Boolean> =
+        context.dataStore.data
+            .map { preferences -> preferences[PreferencesKeys.UNLOCK_NOTIFICATIONS] ?: false }
 
     override suspend fun setUnlockNotificationsEnabled(enabled: Boolean) {
         context.dataStore.edit { preferences ->

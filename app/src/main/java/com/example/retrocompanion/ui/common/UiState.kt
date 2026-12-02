@@ -5,7 +5,7 @@ enum class CredentialsStatus {
     /** Still reading from DataStore; nothing to show yet. */
     Resolving,
     Missing,
-    Present
+    Present,
 }
 
 /** Independent loading/success/error state for one section of a screen. "Empty" is Success(emptyList()). */
@@ -16,8 +16,11 @@ sealed interface SectionState<out T> {
         val data: T,
         /** True when [data] came from the local cache rather than a successful network fetch. */
         val isStale: Boolean = false,
-        val cachedAtMillis: Long? = null
+        val cachedAtMillis: Long? = null,
     ) : SectionState<T>
 
-    data class Error(val message: String, val isInvalidApiKey: Boolean) : SectionState<Nothing>
+    data class Error(
+        val message: String,
+        val isInvalidApiKey: Boolean,
+    ) : SectionState<Nothing>
 }

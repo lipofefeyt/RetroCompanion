@@ -15,28 +15,30 @@ import org.junit.runner.RunWith
 /** Needs real layout and pixel rounding, so it runs on a device or emulator, not the JVM. */
 @RunWith(AndroidJUnit4::class)
 class UnlockHeatmapTest {
-
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val weeks = List(WEEK_COUNT) { week ->
-        val monday = week * 7L
-        HeatmapWeek(monday, List(7) { day -> HeatmapDay(monday + day, count = 0, level = 0) })
-    }
+    private val weeks =
+        List(WEEK_COUNT) { week ->
+            val monday = week * 7L
+            HeatmapWeek(monday, List(7) { day -> HeatmapDay(monday + day, count = 0, level = 0) })
+        }
 
     @Test
     fun everyWeekColumnHasTheSameSizeAtAWidthThatDoesNotDivideEvenly() {
         composeRule.setContent {
             // Chosen in pixels so there are spare ones left over at any screen density.
-            val width = with(LocalDensity.current) {
-                (WEEK_COUNT * CELL_PX + (WEEK_COUNT - 1) * 2.dp.roundToPx() + SPARE_PX).toDp()
-            }
+            val width =
+                with(LocalDensity.current) {
+                    (WEEK_COUNT * CELL_PX + (WEEK_COUNT - 1) * 2.dp.roundToPx() + SPARE_PX).toDp()
+                }
             UnlockHeatmap(weeks = weeks, modifier = Modifier.width(width))
         }
 
-        val columns = composeRule
-            .onAllNodes(hasContentDescription("Week of", substring = true))
-            .fetchSemanticsNodes()
+        val columns =
+            composeRule
+                .onAllNodes(hasContentDescription("Week of", substring = true))
+                .fetchSemanticsNodes()
 
         assertEquals(WEEK_COUNT, columns.size)
         assertEquals("column widths", 1, columns.map { it.size.width }.distinct().size)
