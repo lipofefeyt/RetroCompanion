@@ -53,6 +53,7 @@ class UserPreferencesRepository(
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val UNLOCK_NOTIFICATIONS = booleanPreferencesKey("unlock_notifications_enabled")
         val UNPLAYED_SYSTEM_IDS = stringSetPreferencesKey("unplayed_system_ids")
+        val UNPLAYED_SERIES_ID = stringPreferencesKey("unplayed_series_id")
     }
 
     override val userCredentialsFlow: Flow<UserCredentials> =
@@ -130,6 +131,20 @@ class UserPreferencesRepository(
     override suspend fun setUnplayedSystemIds(ids: Set<Int>) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.UNPLAYED_SYSTEM_IDS] = ids.mapTo(HashSet()) { it.toString() }
+        }
+    }
+
+    override val unplayedSeriesIdFlow: Flow<String?> =
+        dataStore.data
+            .map { preferences -> preferences[PreferencesKeys.UNPLAYED_SERIES_ID] }
+
+    override suspend fun setUnplayedSeriesId(id: String?) {
+        dataStore.edit { preferences ->
+            if (id == null) {
+                preferences.remove(PreferencesKeys.UNPLAYED_SERIES_ID)
+            } else {
+                preferences[PreferencesKeys.UNPLAYED_SERIES_ID] = id
+            }
         }
     }
 

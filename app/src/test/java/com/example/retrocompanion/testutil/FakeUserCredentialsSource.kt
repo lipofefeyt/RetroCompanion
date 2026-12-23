@@ -27,6 +27,9 @@ class FakeUserCredentialsSource(
     private val unplayedSystemsState = MutableStateFlow(setOf(4, 5, 6))
     override val unplayedSystemIdsFlow: Flow<Set<Int>> = unplayedSystemsState
 
+    private val unplayedSeriesState = MutableStateFlow<String?>(null)
+    override val unplayedSeriesIdFlow: Flow<String?> = unplayedSeriesState
+
     var lastSavedUsername: String? = null
         private set
     var lastSavedApiKey: String? = null
@@ -66,6 +69,10 @@ class FakeUserCredentialsSource(
 
     override suspend fun setUnplayedSystemIds(ids: Set<Int>) {
         unplayedSystemsState.value = ids
+    }
+
+    override suspend fun setUnplayedSeriesId(id: String?) {
+        unplayedSeriesState.value = id
     }
 
     override suspend fun setThemeMode(mode: ThemeMode) {

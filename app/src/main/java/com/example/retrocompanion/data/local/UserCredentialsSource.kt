@@ -18,6 +18,9 @@ interface UserCredentialsSource {
     /** Systems chosen in the Library's Unplayed filter. */
     val unplayedSystemIdsFlow: Flow<Set<Int>>
 
+    /** The series chosen in the Unplayed filter; null for all. */
+    val unplayedSeriesIdFlow: Flow<String?>
+
     suspend fun saveUserCredentials(
         username: String,
         apiKey: String,
@@ -32,4 +35,6 @@ interface UserCredentialsSource {
     suspend fun setUnlockNotificationsEnabled(enabled: Boolean)
 
     suspend fun setUnplayedSystemIds(ids: Set<Int>)
+
+    suspend fun setUnplayedSeriesId(id: String?)
 }

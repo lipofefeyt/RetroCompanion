@@ -8,6 +8,7 @@ All notable changes to RetroCompanion. The full release notes, with download lin
 ### Added
 - An Unplayed filter in the Library: Game Boy, Game Boy Color and Game Boy Advance games you
   haven't started.
+- A series filter in that view, starting with Pokémon, including ROM hacks with other titles.
 
 ### Changed
 - Searching game titles now ignores accents, so "pokemon" finds "Pokémon".

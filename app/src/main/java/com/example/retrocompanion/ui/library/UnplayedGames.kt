@@ -34,7 +34,6 @@ data class UnplayedGame(
 }
 
 private val titlePrefix = Regex("^\\s*~([^~]+)~\\s*")
-private const val SUBSET_MARKER = "[Subset - "
 
 private fun GameListEntry.toUnplayedGame(): UnplayedGame {
     var name = title
@@ -61,7 +60,7 @@ fun unplayedGames(
     return games
         .asSequence()
         .filter { it.gameId !in started }
-        .filter { showSubsets || !it.title.contains(SUBSET_MARKER, ignoreCase = true) }
+        .filter { showSubsets || !it.isSubset }
         .filter { titleMatches(it.title, query) }
         .distinctBy { it.gameId }
         .map { it.toUnplayedGame() }

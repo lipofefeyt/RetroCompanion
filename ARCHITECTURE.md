@@ -14,7 +14,8 @@ The bottom navigation has six tabs; Game Details is reached from them.
   unlock counts, client-side title search, and favorites pinned to the top. A **Wishlist** filter
   chip switches to the local wishlist (including games never played) and offers a one-way import of
   the site's Want to Play list. An **Unplayed** chip instead lists the chosen systems' games with
-  no achievement earned (`unplayedGames`, run off the main thread). Supports pull-to-refresh and stale-data indicators; tapping a game
+  no achievement earned (`unplayedGames`, run off the main thread), optionally narrowed to a series
+  (`SERIES_PRESETS`: title keywords plus extra game IDs). Supports pull-to-refresh and stale-data indicators; tapping a game
   opens Game Details.
 - **Stats** (`ui/stats`) — points and rank, library totals (completion, hardcore ratio, mastered /
   near-complete counts, per-console averages), a **Closest to Mastery** list, and **Unlock

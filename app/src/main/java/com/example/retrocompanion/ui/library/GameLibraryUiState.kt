@@ -37,12 +37,24 @@ data class GameLibraryUiState(
     /** Null until the saved choice has been read. */
     val selectedSystemIds: Set<Int>? = null,
     val showSubsets: Boolean = false,
+    /** Null for all series. */
+    val selectedSeriesId: String? = null,
+    /** Whether the loaded lists hold any game of the chosen series, started or not. */
+    val seriesHasGames: Boolean = false,
     val systemLists: Map<Int, SystemGameList> = emptyMap(),
     /** Computed by the ViewModel; null until there is something to compute it from. */
     val unplayed: List<UnplayedGame>? = null,
 ) {
     private val selectedSystems: List<GameSystem>
         get() = GameSystem.entries.filter { selectedSystemIds?.contains(it.id) == true }
+
+    /** Null for all series, including when the saved one no longer exists. */
+    val selectedSeries: SeriesPreset?
+        get() = SERIES_PRESETS.firstOrNull { it.id == selectedSeriesId }
+
+    /** Whether every selected system's list is here. */
+    val allListsLoaded: Boolean
+        get() = selectedSystems.all { systemLists[it.id]?.games != null }
 
     /** Selected systems that have neither a list nor a failure yet. */
     val pendingSystems: List<GameSystem>

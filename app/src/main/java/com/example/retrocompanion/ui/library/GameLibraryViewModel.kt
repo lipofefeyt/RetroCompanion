@@ -62,6 +62,7 @@ class GameLibraryViewModel
                             GameLibraryUiState(
                                 credentialsStatus = CredentialsStatus.Missing,
                                 selectedSystemIds = it.selectedSystemIds,
+                                selectedSeriesId = it.selectedSeriesId,
                             )
                         }
                     } else {
@@ -86,6 +87,11 @@ class GameLibraryViewModel
                 }
             }
             viewModelScope.launch {
+                userPreferencesRepository.unplayedSeriesIdFlow.collectLatest { id ->
+                    _uiState.update { it.copy(selectedSeriesId = id) }
+                }
+            }
+            viewModelScope.launch {
                 _uiState
                     .map { Triple(it.showUnplayedOnly, it.selectedSystemIds, it.credentialsStatus) }
                     .distinctUntilChanged()
@@ -96,13 +102,10 @@ class GameLibraryViewModel
                     .map { it.unplayedInput() }
                     .distinctUntilChanged()
                     .collectLatest { input ->
-                        val result =
-                            input?.let {
-                                withContext(computeDispatcher) {
-                                    unplayedGames(it.lists.flatten(), it.progress, it.showSubsets, it.query)
-                                }
-                            }
-                        _uiState.update { it.copy(unplayed = result) }
+                        val result = input?.let { withContext(computeDispatcher) { compute(it) } }
+                        _uiState.update {
+                            it.copy(unplayed = result?.games, seriesHasGames = result?.seriesHasGames == true)
+                        }
                     }
             }
         }
@@ -113,14 +116,30 @@ class GameLibraryViewModel
             val lists: List<List<GameListEntry>>,
             val showSubsets: Boolean,
             val query: String,
+            val series: SeriesPreset?,
         )
+
+        private data class UnplayedResult(
+            val games: List<UnplayedGame>,
+            val seriesHasGames: Boolean,
+        )
+
+        private fun compute(input: UnplayedInput): UnplayedResult {
+            val all = input.lists.flatten()
+            // Before removing started games: a started base game still puts its subsets in the series.
+            val inScope = input.series?.let { all.inSeries(it) } ?: all
+            return UnplayedResult(
+                games = unplayedGames(inScope, input.progress, input.showSubsets, input.query),
+                seriesHasGames = input.series != null && inScope.any { input.showSubsets || !it.isSubset },
+            )
+        }
 
         /** Null unless the filter is on and the user's progress is there to compare against. */
         private fun GameLibraryUiState.unplayedInput(): UnplayedInput? {
             val progress = (games as? SectionState.Success)?.data
             if (!showUnplayedOnly || progress == null) return null
             val lists = selectedSystemIds.orEmpty().mapNotNull { systemLists[it]?.games }
-            return UnplayedInput(progress, lists, showSubsets, searchQuery)
+            return UnplayedInput(progress, lists, showSubsets, searchQuery, selectedSeries)
         }
 
         /**
@@ -167,6 +186,11 @@ class GameLibraryViewModel
             val current = _uiState.value.selectedSystemIds ?: return
             val next = if (systemId in current) current - systemId else current + systemId
             viewModelScope.launch { userPreferencesRepository.setUnplayedSystemIds(next) }
+        }
+
+        /** @param seriesId null for all series. */
+        fun onSeriesSelected(seriesId: String?) {
+            viewModelScope.launch { userPreferencesRepository.setUnplayedSeriesId(seriesId) }
         }
 
         fun onShowSubsetsChanged(showSubsets: Boolean) {

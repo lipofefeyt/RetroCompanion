@@ -151,6 +151,31 @@ class UnplayedViewModelTest {
         }
 
     @Test
+    fun `the series filter narrows the list and tells started apart from absent`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            api.gameListResult = { id ->
+                val title = if (id == 4) "Pokémon Sample" else "Sample $id"
+                listOf(GameListEntry(gameId = id, title = title, consoleId = id))
+            }
+            val viewModel = viewModel()
+            viewModel.onUnplayedFilterChanged(true)
+            viewModel.onSeriesSelected("pokemon")
+            advanceUntilIdle()
+
+            // The only Pokémon game (ID 4) has been started.
+            assertEquals(emptyList<Int>(), viewModel.unplayedIds)
+            assertTrue(viewModel.uiState.value.seriesHasGames)
+
+            viewModel.toggleSystem(4)
+            advanceUntilIdle()
+            assertEquals(false, viewModel.uiState.value.seriesHasGames)
+
+            viewModel.onSeriesSelected(null)
+            advanceUntilIdle()
+            assertEquals(listOf(5, 6), viewModel.unplayedIds)
+        }
+
+    @Test
     fun `only one of Wishlist and Unplayed can be on`() =
         runTest(mainDispatcherRule.dispatcher) {
             val viewModel = viewModel()

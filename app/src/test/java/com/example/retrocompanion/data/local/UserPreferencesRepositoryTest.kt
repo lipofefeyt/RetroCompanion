@@ -175,6 +175,20 @@ class UserPreferencesRepositoryTest {
         }
 
     @Test
+    fun `unplayed series defaults to all, persists, survives clearing and can be unset`() =
+        runTest {
+            val repository = repo()
+            assertEquals(null, repository.unplayedSeriesIdFlow.first())
+
+            repository.setUnplayedSeriesId("pokemon")
+            repository.clearCredentials()
+            assertEquals("pokemon", repository.unplayedSeriesIdFlow.first())
+
+            repository.setUnplayedSeriesId(null)
+            assertEquals(null, repository.unplayedSeriesIdFlow.first())
+        }
+
+    @Test
     fun `clearing credentials also clears favorites and the notification opt-in but keeps the theme`() =
         runTest {
             val repository = repo()

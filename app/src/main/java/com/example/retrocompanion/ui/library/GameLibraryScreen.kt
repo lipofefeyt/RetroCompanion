@@ -148,6 +148,7 @@ fun GameLibraryScreen(
                                 uiState = uiState,
                                 onToggleSystem = { viewModel.toggleSystem(it) },
                                 onShowSubsetsChanged = { viewModel.onShowSubsetsChanged(it) },
+                                onSeriesSelected = { viewModel.onSeriesSelected(it) },
                             )
                         }
                         PullToRefreshBox(

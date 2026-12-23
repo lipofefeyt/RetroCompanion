@@ -85,6 +85,8 @@ requirements; see the linked issues for full acceptance criteria.
   from `API_GetGameList.php`, cached for 7 days.
 - **Unplayed filter** ([#51](https://github.com/lipofefeyt/RetroCompanion/issues/51)) — A Library
   filter for games with no achievement earned on the chosen systems, with accent-insensitive search.
+- **Series filter** ([#52](https://github.com/lipofefeyt/RetroCompanion/issues/52)) — Narrows the
+  Unplayed list to a preset series (Pokémon), defined in the app by keywords and game IDs.
 
 ## Streaks & milestones
 

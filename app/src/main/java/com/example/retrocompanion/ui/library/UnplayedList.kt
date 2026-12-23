@@ -40,12 +40,13 @@ import com.example.retrocompanion.ui.components.StaleDataBanner
 import com.example.retrocompanion.ui.components.WishlistIcons
 import com.example.retrocompanion.ui.components.formatRelativeTime
 
-/** The system choice and subset toggle shown while the Unplayed filter is on. */
+/** The system, subset and series choices shown while the Unplayed filter is on. */
 @Composable
 fun UnplayedOptions(
     uiState: GameLibraryUiState,
     onToggleSystem: (Int) -> Unit,
     onShowSubsetsChanged: (Boolean) -> Unit,
+    onSeriesSelected: (String?) -> Unit,
 ) {
     Row(
         modifier =
@@ -66,6 +67,26 @@ fun UnplayedOptions(
             onClick = { onShowSubsetsChanged(!uiState.showSubsets) },
             label = { Text("Show subsets") },
         )
+    }
+    Row(
+        modifier =
+            Modifier
+                .horizontalScroll(rememberScrollState())
+                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterChip(
+            selected = uiState.selectedSeries == null,
+            onClick = { onSeriesSelected(null) },
+            label = { Text("All series") },
+        )
+        SERIES_PRESETS.forEach { series ->
+            FilterChip(
+                selected = uiState.selectedSeries == series,
+                onClick = { onSeriesSelected(series.id) },
+                label = { Text(series.label) },
+            )
+        }
     }
 }
 
@@ -146,19 +167,7 @@ fun UnplayedList(
                         )
                     }
                     if (results.isEmpty() && pending.isEmpty()) {
-                        item {
-                            val searching = uiState.searchQuery.isNotBlank()
-                            EmptySectionCard(
-                                title = if (searching) "No Matches" else "Nothing Unplayed",
-                                subtitle =
-                                    if (searching) {
-                                        "No unplayed games match \"${uiState.searchQuery}\"."
-                                    } else {
-                                        "You've started every game listed for these systems."
-                                    },
-                                icon = if (searching) "🔍" else "🏆",
-                            )
-                        }
+                        item { NoUnplayedGames(uiState) }
                     }
                     items(items = results, key = { it.entry.gameId }) { game ->
                         UnplayedRow(
@@ -171,6 +180,43 @@ fun UnplayedList(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun NoUnplayedGames(uiState: GameLibraryUiState) {
+    val series = uiState.selectedSeries
+    when {
+        uiState.searchQuery.isNotBlank() ->
+            EmptySectionCard(
+                title = "No Matches",
+                subtitle = "No unplayed games match \"${uiState.searchQuery}\".",
+                icon = "🔍",
+            )
+
+        series == null ->
+            EmptySectionCard(
+                title = "Nothing Unplayed",
+                subtitle = "You've started every game listed for these systems.",
+                icon = "🏆",
+            )
+
+        // With a list missing, the error card above says why there may be nothing here.
+        !uiState.allListsLoaded -> Unit
+
+        uiState.seriesHasGames ->
+            EmptySectionCard(
+                title = "Series Started",
+                subtitle = "You've started every ${series.label} game on these systems.",
+                icon = "🏆",
+            )
+
+        else ->
+            EmptySectionCard(
+                title = "No Games",
+                subtitle = "These systems have no ${series.label} games.",
+                icon = "🎮",
+            )
     }
 }
 
