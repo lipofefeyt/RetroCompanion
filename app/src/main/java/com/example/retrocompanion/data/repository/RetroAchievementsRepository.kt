@@ -2,6 +2,7 @@ package com.example.retrocompanion.data.repository
 
 import com.example.retrocompanion.data.model.AchievementOfTheWeek
 import com.example.retrocompanion.data.model.GameInfo
+import com.example.retrocompanion.data.model.GameListEntry
 import com.example.retrocompanion.data.model.GameProgressSummary
 import com.example.retrocompanion.data.model.RecentUnlock
 import com.example.retrocompanion.data.model.RecentlyPlayedGame
@@ -9,6 +10,7 @@ import com.example.retrocompanion.data.model.UnlockStamp
 import com.example.retrocompanion.data.model.UserCredentials
 import com.example.retrocompanion.data.model.UserProfileSummary
 import com.example.retrocompanion.data.model.WantToPlayGame
+import com.example.retrocompanion.data.model.usableEntries
 import com.example.retrocompanion.data.remote.RetroAchievementsApi
 import com.example.retrocompanion.data.remote.RetroApiException
 import com.example.retrocompanion.data.remote.RetrofitClient
@@ -141,6 +143,27 @@ class RetroAchievementsRepository(
                 targetUser = credentials.username,
                 gameId = gameId,
             )
+        }
+
+    /**
+     * Fetches all games with achievements for one system, uncached: use [GameListStore]. A
+     * response with no usable game is a failure, so it never replaces a saved list.
+     */
+    suspend fun getGameList(
+        credentials: UserCredentials,
+        consoleId: Int,
+    ): Result<List<GameListEntry>> =
+        coalesced("gameList:${credentials.hashCode()}:$consoleId") {
+            safeApiCall {
+                require(credentials.isValid) { "User credentials are invalid or missing." }
+                api
+                    .getGameList(
+                        authUser = credentials.username,
+                        apiKey = credentials.apiKey,
+                        consoleId = consoleId,
+                    ).usableEntries()
+                    .ifEmpty { throw RetroApiException.UnexpectedError("The game list response had no games.") }
+            }
         }
 
     /**

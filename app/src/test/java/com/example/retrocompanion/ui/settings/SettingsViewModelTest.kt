@@ -2,7 +2,9 @@ package com.example.retrocompanion.ui.settings
 
 import android.app.Application
 import com.example.retrocompanion.data.local.CacheKeys
+import com.example.retrocompanion.data.local.GameListCache
 import com.example.retrocompanion.data.local.ResponseCache
+import com.example.retrocompanion.data.model.GameListEntry
 import com.example.retrocompanion.data.model.ThemeMode
 import com.example.retrocompanion.data.model.UserCredentials
 import com.example.retrocompanion.data.model.WishlistEntry
@@ -21,13 +23,19 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
+    @get:Rule
+    val temporaryFolder = TemporaryFolder()
+
     private fun emptyCache() = ResponseCache(FakeCacheDao())
+
+    private fun gameListCache() = GameListCache({ temporaryFolder.root }, mainDispatcherRule.dispatcher)
 
     private class FakePollingScheduler : PollingScheduler {
         var enableCount = 0
@@ -48,7 +56,14 @@ class SettingsViewModelTest {
             val source =
                 FakeUserCredentialsSource(UserCredentials(username = "sample_user", apiKey = "sample-fake-key"))
             val viewModel =
-                SettingsViewModel(Application(), source, emptyCache(), FakePollingScheduler(), FakeWishlistSource())
+                SettingsViewModel(
+                    Application(),
+                    source,
+                    emptyCache(),
+                    FakePollingScheduler(),
+                    FakeWishlistSource(),
+                    gameListCache(),
+                )
 
             advanceUntilIdle()
 
@@ -63,7 +78,14 @@ class SettingsViewModelTest {
         runTest(mainDispatcherRule.dispatcher) {
             val source = FakeUserCredentialsSource()
             val viewModel =
-                SettingsViewModel(Application(), source, emptyCache(), FakePollingScheduler(), FakeWishlistSource())
+                SettingsViewModel(
+                    Application(),
+                    source,
+                    emptyCache(),
+                    FakePollingScheduler(),
+                    FakeWishlistSource(),
+                    gameListCache(),
+                )
             advanceUntilIdle()
 
             viewModel.onUsernameChanged("sample_user")
@@ -83,7 +105,14 @@ class SettingsViewModelTest {
         runTest(mainDispatcherRule.dispatcher) {
             val source = FakeUserCredentialsSource()
             val viewModel =
-                SettingsViewModel(Application(), source, emptyCache(), FakePollingScheduler(), FakeWishlistSource())
+                SettingsViewModel(
+                    Application(),
+                    source,
+                    emptyCache(),
+                    FakePollingScheduler(),
+                    FakeWishlistSource(),
+                    gameListCache(),
+                )
             advanceUntilIdle()
 
             viewModel.onUsernameChanged("sample_user")
@@ -102,7 +131,14 @@ class SettingsViewModelTest {
             val source =
                 FakeUserCredentialsSource(UserCredentials(username = "sample_user", apiKey = "sample-fake-key"))
             val viewModel =
-                SettingsViewModel(Application(), source, emptyCache(), FakePollingScheduler(), FakeWishlistSource())
+                SettingsViewModel(
+                    Application(),
+                    source,
+                    emptyCache(),
+                    FakePollingScheduler(),
+                    FakeWishlistSource(),
+                    gameListCache(),
+                )
             advanceUntilIdle()
 
             viewModel.clearCredentials()
@@ -124,7 +160,14 @@ class SettingsViewModelTest {
             val source =
                 FakeUserCredentialsSource(UserCredentials(username = "sample_user", apiKey = "sample-fake-key"))
             val viewModel =
-                SettingsViewModel(Application(), source, cache, FakePollingScheduler(), FakeWishlistSource())
+                SettingsViewModel(
+                    Application(),
+                    source,
+                    cache,
+                    FakePollingScheduler(),
+                    FakeWishlistSource(),
+                    gameListCache(),
+                )
             advanceUntilIdle()
 
             viewModel.clearCredentials()
@@ -134,11 +177,40 @@ class SettingsViewModelTest {
         }
 
     @Test
+    fun `clearing credentials removes saved game lists even with a blank username`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val gameLists = gameListCache()
+            gameLists.write(5, listOf(GameListEntry(gameId = 1, title = "Sample Game")), 0, gameLists.generation)
+            val viewModel =
+                SettingsViewModel(
+                    Application(),
+                    FakeUserCredentialsSource(),
+                    emptyCache(),
+                    FakePollingScheduler(),
+                    FakeWishlistSource(),
+                    gameLists,
+                )
+            advanceUntilIdle()
+
+            viewModel.clearCredentials()
+            advanceUntilIdle()
+
+            assertNull(gameLists.read(5))
+        }
+
+    @Test
     fun `dismissSavedMessage resets isSavedSuccess`() =
         runTest(mainDispatcherRule.dispatcher) {
             val source = FakeUserCredentialsSource()
             val viewModel =
-                SettingsViewModel(Application(), source, emptyCache(), FakePollingScheduler(), FakeWishlistSource())
+                SettingsViewModel(
+                    Application(),
+                    source,
+                    emptyCache(),
+                    FakePollingScheduler(),
+                    FakeWishlistSource(),
+                    gameListCache(),
+                )
             advanceUntilIdle()
             viewModel.onUsernameChanged("sample_user")
             viewModel.onApiKeyChanged("sample-fake-key")
@@ -156,7 +228,14 @@ class SettingsViewModelTest {
         runTest(mainDispatcherRule.dispatcher) {
             val source = FakeUserCredentialsSource(initialThemeMode = ThemeMode.DARK)
             val viewModel =
-                SettingsViewModel(Application(), source, emptyCache(), FakePollingScheduler(), FakeWishlistSource())
+                SettingsViewModel(
+                    Application(),
+                    source,
+                    emptyCache(),
+                    FakePollingScheduler(),
+                    FakeWishlistSource(),
+                    gameListCache(),
+                )
             advanceUntilIdle()
 
             assertEquals(ThemeMode.DARK, viewModel.uiState.value.themeMode)
@@ -178,6 +257,7 @@ class SettingsViewModelTest {
                     emptyCache(),
                     scheduler,
                     FakeWishlistSource(),
+                    gameListCache(),
                 )
 
             advanceUntilIdle()
@@ -198,6 +278,7 @@ class SettingsViewModelTest {
                     emptyCache(),
                     scheduler,
                     FakeWishlistSource(),
+                    gameListCache(),
                 )
             advanceUntilIdle()
 
@@ -213,7 +294,8 @@ class SettingsViewModelTest {
         runTest(mainDispatcherRule.dispatcher) {
             val scheduler = FakePollingScheduler()
             val source = FakeUserCredentialsSource(initialUnlockNotifications = true)
-            val viewModel = SettingsViewModel(Application(), source, emptyCache(), scheduler, FakeWishlistSource())
+            val viewModel =
+                SettingsViewModel(Application(), source, emptyCache(), scheduler, FakeWishlistSource(), gameListCache())
             advanceUntilIdle()
             assertTrue(viewModel.uiState.value.unlockNotificationsEnabled)
 
@@ -234,7 +316,8 @@ class SettingsViewModelTest {
                     UserCredentials(username = "sample_user", apiKey = "sample-fake-key"),
                     initialUnlockNotifications = true,
                 )
-            val viewModel = SettingsViewModel(Application(), source, emptyCache(), scheduler, FakeWishlistSource())
+            val viewModel =
+                SettingsViewModel(Application(), source, emptyCache(), scheduler, FakeWishlistSource(), gameListCache())
             advanceUntilIdle()
 
             viewModel.clearCredentials()
@@ -250,7 +333,15 @@ class SettingsViewModelTest {
             val wishlist = FakeWishlistSource(listOf(WishlistEntry(gameId = 1, title = "Sample Game")))
             val source =
                 FakeUserCredentialsSource(UserCredentials(username = "sample_user", apiKey = "sample-fake-key"))
-            val viewModel = SettingsViewModel(Application(), source, emptyCache(), FakePollingScheduler(), wishlist)
+            val viewModel =
+                SettingsViewModel(
+                    Application(),
+                    source,
+                    emptyCache(),
+                    FakePollingScheduler(),
+                    wishlist,
+                    gameListCache(),
+                )
             advanceUntilIdle()
 
             viewModel.clearCredentials()
@@ -270,6 +361,7 @@ class SettingsViewModelTest {
                     emptyCache(),
                     FakePollingScheduler(),
                     wishlist,
+                    gameListCache(),
                 )
             advanceUntilIdle()
 

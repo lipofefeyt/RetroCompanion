@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.retrocompanion.data.local.DataStoreCacheDao
 import com.example.retrocompanion.data.local.DataStoreWishlistRepository
+import com.example.retrocompanion.data.local.GameListCache
 import com.example.retrocompanion.data.local.ResponseCache
 import com.example.retrocompanion.data.local.UserCredentialsSource
 import com.example.retrocompanion.data.local.UserPreferencesRepository
@@ -36,6 +37,7 @@ class SettingsViewModel
         private val responseCache: ResponseCache = ResponseCache(DataStoreCacheDao(application)),
         private val pollingScheduler: PollingScheduler = WorkManagerPollingScheduler(application),
         private val wishlistSource: WishlistSource = DataStoreWishlistRepository(application),
+        private val gameListCache: GameListCache = GameListCache(application),
     ) : AndroidViewModel(application) {
         private val _uiState = MutableStateFlow(SettingsUiState())
         val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
@@ -116,6 +118,7 @@ class SettingsViewModel
                 pollingScheduler.disable()
                 // Favorites are cleared with the credentials; the wishlist belongs to the account too.
                 wishlistSource.clear()
+                gameListCache.clear()
                 if (usernameToClear.isNotBlank()) {
                     responseCache.clearForUser(usernameToClear)
                 }
