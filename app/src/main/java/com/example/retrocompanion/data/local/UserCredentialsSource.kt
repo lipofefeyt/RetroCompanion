@@ -15,6 +15,9 @@ interface UserCredentialsSource {
     val themeModeFlow: Flow<ThemeMode>
     val unlockNotificationsEnabledFlow: Flow<Boolean>
 
+    /** Systems chosen in the Library's Unplayed filter. */
+    val unplayedSystemIdsFlow: Flow<Set<Int>>
+
     suspend fun saveUserCredentials(
         username: String,
         apiKey: String,
@@ -27,4 +30,6 @@ interface UserCredentialsSource {
     suspend fun setThemeMode(mode: ThemeMode)
 
     suspend fun setUnlockNotificationsEnabled(enabled: Boolean)
+
+    suspend fun setUnplayedSystemIds(ids: Set<Int>)
 }

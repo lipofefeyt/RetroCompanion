@@ -2,8 +2,10 @@ package com.example.retrocompanion.ui.library
 
 import com.example.retrocompanion.data.model.GameProgressSummary
 import com.example.retrocompanion.data.model.WishlistEntry
+import com.example.retrocompanion.data.repository.SystemGameList
 import com.example.retrocompanion.ui.common.CredentialsStatus
 import com.example.retrocompanion.ui.common.SectionState
+import com.example.retrocompanion.ui.common.titleMatches
 
 /** Progress of importing the site's Want to Play list into the local wishlist. */
 sealed interface WishlistImportState {
@@ -31,7 +33,39 @@ data class GameLibraryUiState(
     val showWishlistOnly: Boolean = false,
     val wishlistImport: WishlistImportState = WishlistImportState.Idle,
     val games: SectionState<List<GameProgressSummary>> = SectionState.Loading,
+    val showUnplayedOnly: Boolean = false,
+    /** Null until the saved choice has been read. */
+    val selectedSystemIds: Set<Int>? = null,
+    val showSubsets: Boolean = false,
+    val systemLists: Map<Int, SystemGameList> = emptyMap(),
+    /** Computed by the ViewModel; null until there is something to compute it from. */
+    val unplayed: List<UnplayedGame>? = null,
 ) {
+    private val selectedSystems: List<GameSystem>
+        get() = GameSystem.entries.filter { selectedSystemIds?.contains(it.id) == true }
+
+    /** Selected systems that have neither a list nor a failure yet. */
+    val pendingSystems: List<GameSystem>
+        get() = selectedSystems.filter { it.id !in systemLists }
+
+    /** Selected systems whose last request failed, with the reason. */
+    val failedSystems: Map<GameSystem, Throwable>
+        get() =
+            selectedSystems
+                .mapNotNull { system -> systemLists[system.id]?.error?.let { system to it } }
+                .toMap()
+
+    val hasAnyList: Boolean
+        get() = selectedSystems.any { systemLists[it.id]?.games != null }
+
+    /** The age to show in the Unplayed view's banner: the oldest of the stale data it uses. */
+    val unplayedStaleSinceMillis: Long?
+        get() {
+            val lists = selectedSystems.mapNotNull { systemLists[it.id] }.filter { it.isStale }
+            val library = (games as? SectionState.Success)?.takeIf { it.isStale }
+            return (lists.mapNotNull { it.fetchedAtMillis } + listOfNotNull(library?.cachedAtMillis)).minOrNull()
+        }
+
     val wishlistGameIds: Set<Int>
         get() = wishlistEntries.mapTo(HashSet()) { it.gameId }
 
@@ -44,7 +78,7 @@ data class GameLibraryUiState(
         get() {
             val progressById = (games as? SectionState.Success)?.data?.associateBy { it.gameId }.orEmpty()
             return wishlistEntries
-                .filter { searchQuery.isBlank() || it.title.contains(searchQuery, ignoreCase = true) }
+                .filter { titleMatches(it.title, searchQuery) }
                 .map { WishlistItem(it, progressById[it.gameId]) }
         }
 
@@ -61,7 +95,7 @@ data class GameLibraryUiState(
         get() {
             val success = games as? SectionState.Success ?: return emptyList()
             if (searchQuery.isBlank()) return success.data
-            return success.data.filter { it.title.contains(searchQuery, ignoreCase = true) }
+            return success.data.filter { titleMatches(it.title, searchQuery) }
         }
 }
 

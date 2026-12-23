@@ -6,24 +6,33 @@ import androidx.lifecycle.viewModelScope
 import com.example.retrocompanion.data.local.CacheKeys
 import com.example.retrocompanion.data.local.DataStoreCacheDao
 import com.example.retrocompanion.data.local.DataStoreWishlistRepository
+import com.example.retrocompanion.data.local.GameListCache
 import com.example.retrocompanion.data.local.ResponseCache
 import com.example.retrocompanion.data.local.UserCredentialsSource
 import com.example.retrocompanion.data.local.UserPreferencesRepository
 import com.example.retrocompanion.data.local.WishlistSource
+import com.example.retrocompanion.data.model.GameListEntry
 import com.example.retrocompanion.data.model.GameProgressSummary
 import com.example.retrocompanion.data.model.UserCredentials
 import com.example.retrocompanion.data.model.WishlistEntry
 import com.example.retrocompanion.data.remote.RetroApiException
+import com.example.retrocompanion.data.repository.GameListStore
 import com.example.retrocompanion.data.repository.RetroAchievementsRepository
 import com.example.retrocompanion.ui.common.CredentialsStatus
 import com.example.retrocompanion.ui.common.SectionState
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.lang.reflect.Type
 
 class GameLibraryViewModel
@@ -34,18 +43,27 @@ class GameLibraryViewModel
         private val repository: RetroAchievementsRepository = RetroAchievementsRepository(),
         private val responseCache: ResponseCache = ResponseCache(DataStoreCacheDao(application)),
         private val wishlistSource: WishlistSource = DataStoreWishlistRepository(application),
+        private val gameListStore: GameListStore = GameListStore(repository, GameListCache(application)),
+        private val computeDispatcher: CoroutineDispatcher = Dispatchers.Default,
     ) : AndroidViewModel(application) {
         private val _uiState = MutableStateFlow(GameLibraryUiState())
         val uiState: StateFlow<GameLibraryUiState> = _uiState.asStateFlow()
 
         private var currentCredentials: UserCredentials = UserCredentials()
+        private var gameListJob: Job? = null
 
         init {
             viewModelScope.launch {
                 userPreferencesRepository.userCredentialsFlow.collectLatest { credentials ->
                     currentCredentials = credentials
                     if (!credentials.isValid) {
-                        _uiState.update { GameLibraryUiState(credentialsStatus = CredentialsStatus.Missing) }
+                        gameListJob?.cancel()
+                        _uiState.update {
+                            GameLibraryUiState(
+                                credentialsStatus = CredentialsStatus.Missing,
+                                selectedSystemIds = it.selectedSystemIds,
+                            )
+                        }
                     } else {
                         _uiState.update { it.copy(credentialsStatus = CredentialsStatus.Present) }
                         loadLibrary(credentials)
@@ -62,6 +80,97 @@ class GameLibraryViewModel
                     _uiState.update { it.copy(wishlistEntries = entries) }
                 }
             }
+            viewModelScope.launch {
+                userPreferencesRepository.unplayedSystemIdsFlow.collectLatest { ids ->
+                    _uiState.update { it.copy(selectedSystemIds = ids) }
+                }
+            }
+            viewModelScope.launch {
+                _uiState
+                    .map { Triple(it.showUnplayedOnly, it.selectedSystemIds, it.credentialsStatus) }
+                    .distinctUntilChanged()
+                    .collect { loadGameLists() }
+            }
+            viewModelScope.launch {
+                _uiState
+                    .map { it.unplayedInput() }
+                    .distinctUntilChanged()
+                    .collectLatest { input ->
+                        val result =
+                            input?.let {
+                                withContext(computeDispatcher) {
+                                    unplayedGames(it.lists.flatten(), it.progress, it.showSubsets, it.query)
+                                }
+                            }
+                        _uiState.update { it.copy(unplayed = result) }
+                    }
+            }
+        }
+
+        /** What the Unplayed list is computed from. */
+        private data class UnplayedInput(
+            val progress: List<GameProgressSummary>,
+            val lists: List<List<GameListEntry>>,
+            val showSubsets: Boolean,
+            val query: String,
+        )
+
+        /** Null unless the filter is on and the user's progress is there to compare against. */
+        private fun GameLibraryUiState.unplayedInput(): UnplayedInput? {
+            val progress = (games as? SectionState.Success)?.data
+            if (!showUnplayedOnly || progress == null) return null
+            val lists = selectedSystemIds.orEmpty().mapNotNull { systemLists[it]?.games }
+            return UnplayedInput(progress, lists, showSubsets, searchQuery)
+        }
+
+        /**
+         * Loads the selected systems' lists, only while the Unplayed filter is on. The previous
+         * load is cancelled without waiting for it, so saved lists show straight away.
+         */
+        private fun loadGameLists() {
+            gameListJob?.cancel()
+            val state = _uiState.value
+            val systemIds = state.selectedSystemIds.orEmpty()
+            val credentials = currentCredentials
+            if (!state.showUnplayedOnly || systemIds.isEmpty() || !credentials.isValid) return
+            gameListJob =
+                viewModelScope.launch {
+                    gameListStore.gameLists(credentials, systemIds).collect { list ->
+                        _uiState.update { it.copy(systemLists = it.systemLists + (list.consoleId to list)) }
+                    }
+                }
+        }
+
+        fun retryGameLists() {
+            // Forget the failures, so those systems show as loading again.
+            _uiState.update { state ->
+                state.copy(
+                    systemLists =
+                        state.systemLists
+                            .filterValues { it.games != null }
+                            .mapValues { it.value.copy(error = null) },
+                )
+            }
+            loadGameLists()
+        }
+
+        fun onUnplayedFilterChanged(showUnplayedOnly: Boolean) {
+            _uiState.update {
+                it.copy(
+                    showUnplayedOnly = showUnplayedOnly,
+                    showWishlistOnly = it.showWishlistOnly && !showUnplayedOnly,
+                )
+            }
+        }
+
+        fun toggleSystem(systemId: Int) {
+            val current = _uiState.value.selectedSystemIds ?: return
+            val next = if (systemId in current) current - systemId else current + systemId
+            viewModelScope.launch { userPreferencesRepository.setUnplayedSystemIds(next) }
+        }
+
+        fun onShowSubsetsChanged(showSubsets: Boolean) {
+            _uiState.update { it.copy(showSubsets = showSubsets) }
         }
 
         fun toggleWishlist(game: GameProgressSummary) {
@@ -128,7 +237,12 @@ class GameLibraryViewModel
         }
 
         fun onWishlistFilterChanged(showWishlistOnly: Boolean) {
-            _uiState.update { it.copy(showWishlistOnly = showWishlistOnly) }
+            _uiState.update {
+                it.copy(
+                    showWishlistOnly = showWishlistOnly,
+                    showUnplayedOnly = it.showUnplayedOnly && !showWishlistOnly,
+                )
+            }
         }
 
         fun onSearchQueryChanged(query: String) {

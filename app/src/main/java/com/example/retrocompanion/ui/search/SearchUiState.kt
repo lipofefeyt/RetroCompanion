@@ -4,6 +4,7 @@ import com.example.retrocompanion.data.model.GameProgressSummary
 import com.example.retrocompanion.data.model.RecentUnlock
 import com.example.retrocompanion.ui.common.CredentialsStatus
 import com.example.retrocompanion.ui.common.SectionState
+import com.example.retrocompanion.ui.common.titleMatches
 
 data class SearchUiState(
     val credentialsStatus: CredentialsStatus = CredentialsStatus.Resolving,
@@ -17,13 +18,13 @@ data class SearchUiState(
         get() {
             if (query.isBlank()) return emptyList()
             val success = games as? SectionState.Success ?: return emptyList()
-            return success.data.filter { it.title.contains(query, ignoreCase = true) }
+            return success.data.filter { titleMatches(it.title, query) }
         }
 
     val filteredUnlocks: List<RecentUnlock>
         get() {
             if (query.isBlank()) return emptyList()
             val success = recentUnlocks as? SectionState.Success ?: return emptyList()
-            return success.data.filter { it.title.contains(query, ignoreCase = true) }
+            return success.data.filter { titleMatches(it.title, query) }
         }
 }

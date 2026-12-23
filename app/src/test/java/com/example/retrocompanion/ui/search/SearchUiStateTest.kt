@@ -46,6 +46,20 @@ class SearchUiStateTest {
     }
 
     @Test
+    fun `accents are ignored for games and unlocks`() {
+        val uiState =
+            SearchUiState(
+                query = "pokemon",
+                games = SectionState.Success(listOf(GameProgressSummary(gameId = 3, title = "Pokémon Sample"))),
+                recentUnlocks =
+                    SectionState.Success(listOf(RecentUnlock(achievementId = 3, title = "Pokémon Master", gameId = 3))),
+            )
+
+        assertEquals(1, uiState.filteredGames.size)
+        assertEquals(1, uiState.filteredUnlocks.size)
+    }
+
+    @Test
     fun `query with no matches returns empty lists`() {
         val uiState = state("zzz-no-such-thing")
         assertEquals(emptyList<GameProgressSummary>(), uiState.filteredGames)

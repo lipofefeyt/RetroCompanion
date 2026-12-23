@@ -34,6 +34,9 @@ fun decodeCredentials(
     return UserCredentials(username = username, apiKey = apiKey)
 }
 
+/** Game Boy, Game Boy Advance and Game Boy Color. */
+val DEFAULT_UNPLAYED_SYSTEM_IDS = setOf(4, 5, 6)
+
 class UserPreferencesRepository(
     private val dataStore: DataStore<Preferences>,
     private val cipher: CredentialsCipher,
@@ -49,6 +52,7 @@ class UserPreferencesRepository(
         val PINNED_GAME_IDS = stringSetPreferencesKey("pinned_game_ids")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val UNLOCK_NOTIFICATIONS = booleanPreferencesKey("unlock_notifications_enabled")
+        val UNPLAYED_SYSTEM_IDS = stringSetPreferencesKey("unplayed_system_ids")
     }
 
     override val userCredentialsFlow: Flow<UserCredentials> =
@@ -110,6 +114,22 @@ class UserPreferencesRepository(
     override suspend fun setUnlockNotificationsEnabled(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[PreferencesKeys.UNLOCK_NOTIFICATIONS] = enabled
+        }
+    }
+
+    // Not removed by clearCredentials: it is a display choice, like the theme.
+    override val unplayedSystemIdsFlow: Flow<Set<Int>> =
+        dataStore.data
+            .map { preferences ->
+                preferences[PreferencesKeys.UNPLAYED_SYSTEM_IDS]
+                    ?.mapNotNull { it.toIntOrNull() }
+                    ?.toSet()
+                    ?: DEFAULT_UNPLAYED_SYSTEM_IDS
+            }
+
+    override suspend fun setUnplayedSystemIds(ids: Set<Int>) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.UNPLAYED_SYSTEM_IDS] = ids.mapTo(HashSet()) { it.toString() }
         }
     }
 

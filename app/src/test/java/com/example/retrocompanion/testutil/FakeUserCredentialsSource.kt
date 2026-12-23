@@ -24,6 +24,9 @@ class FakeUserCredentialsSource(
     private val unlockNotificationsState = MutableStateFlow(initialUnlockNotifications)
     override val unlockNotificationsEnabledFlow: Flow<Boolean> = unlockNotificationsState
 
+    private val unplayedSystemsState = MutableStateFlow(setOf(4, 5, 6))
+    override val unplayedSystemIdsFlow: Flow<Set<Int>> = unplayedSystemsState
+
     var lastSavedUsername: String? = null
         private set
     var lastSavedApiKey: String? = null
@@ -59,6 +62,10 @@ class FakeUserCredentialsSource(
 
     override suspend fun setUnlockNotificationsEnabled(enabled: Boolean) {
         unlockNotificationsState.value = enabled
+    }
+
+    override suspend fun setUnplayedSystemIds(ids: Set<Int>) {
+        unplayedSystemsState.value = ids
     }
 
     override suspend fun setThemeMode(mode: ThemeMode) {

@@ -168,8 +168,9 @@ class RetroAchievementsRepository(
 
     /**
      * Fetches the user's full game library with completion progress, paging through
-     * API_GetUserCompletionProgress.php until the account's full total is reached (or a safety
-     * cap of [MAX_LIBRARY_PAGES] pages, comfortably covering virtually any real account).
+     * API_GetUserCompletionProgress.php until the account's full total is reached. A result that
+     * falls short of the total (including past the safety cap of [MAX_LIBRARY_PAGES] pages) is a
+     * failure: a partial library would make started games look unplayed.
      */
     suspend fun getAllGamesProgress(credentials: UserCredentials): Result<List<GameProgressSummary>> =
         coalesced("library:${credentials.hashCode()}") {
@@ -177,7 +178,7 @@ class RetroAchievementsRepository(
                 require(credentials.isValid) { "User credentials are invalid or missing." }
                 val accumulated = mutableListOf<GameProgressSummary>()
                 var offset = 0
-                repeat(MAX_LIBRARY_PAGES) {
+                for (pageNumber in 1..MAX_LIBRARY_PAGES) {
                     val page =
                         api.getUserCompletionProgress(
                             authUser = credentials.username,
@@ -187,10 +188,11 @@ class RetroAchievementsRepository(
                             offset = offset,
                         )
                     accumulated += page.results
-                    if (page.results.isEmpty() || accumulated.size >= page.total) return@safeApiCall accumulated
+                    if (accumulated.size >= page.total) return@safeApiCall accumulated
+                    if (page.results.isEmpty()) break
                     offset += page.results.size
                 }
-                accumulated
+                throw RetroApiException.UnexpectedError("Your game library couldn't be loaded completely.")
             }
         }
 
@@ -275,7 +277,7 @@ class RetroAchievementsRepository(
         private const val SEVEN_DAYS_IN_MINUTES = 10080
         private const val MAX_RECENTLY_PLAYED_COUNT = 50
         private const val LIBRARY_PAGE_SIZE = 500
-        private const val MAX_LIBRARY_PAGES = 3
+        private const val MAX_LIBRARY_PAGES = 40
         private const val WANT_TO_PLAY_PAGE_SIZE = 500
         private const val MAX_WANT_TO_PLAY_PAGES = 3
     }

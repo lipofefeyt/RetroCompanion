@@ -97,7 +97,9 @@ fun GameLibraryScreen(
                         OutlinedTextField(
                             value = uiState.searchQuery,
                             onValueChange = { viewModel.onSearchQueryChanged(it) },
-                            label = { Text("Search your library") },
+                            label = {
+                                Text(if (uiState.showUnplayedOnly) "Search unplayed games" else "Search your library")
+                            },
                             singleLine = true,
                             trailingIcon = {
                                 if (uiState.searchQuery.isNotEmpty()) {
@@ -114,24 +116,40 @@ fun GameLibraryScreen(
                                     .fillMaxWidth()
                                     .padding(16.dp),
                         )
-                        FilterChip(
-                            selected = uiState.showWishlistOnly,
-                            onClick = { viewModel.onWishlistFilterChanged(!uiState.showWishlistOnly) },
-                            label = { Text("Wishlist (${uiState.wishlistEntries.size})") },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector =
-                                        if (uiState.showWishlistOnly) {
-                                            WishlistIcons.Bookmark
-                                        } else {
-                                            WishlistIcons.BookmarkBorder
-                                        },
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            },
+                        Row(
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                        )
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            FilterChip(
+                                selected = uiState.showWishlistOnly,
+                                onClick = { viewModel.onWishlistFilterChanged(!uiState.showWishlistOnly) },
+                                label = { Text("Wishlist (${uiState.wishlistEntries.size})") },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector =
+                                            if (uiState.showWishlistOnly) {
+                                                WishlistIcons.Bookmark
+                                            } else {
+                                                WishlistIcons.BookmarkBorder
+                                            },
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                },
+                            )
+                            FilterChip(
+                                selected = uiState.showUnplayedOnly,
+                                onClick = { viewModel.onUnplayedFilterChanged(!uiState.showUnplayedOnly) },
+                                label = { Text("Unplayed") },
+                            )
+                        }
+                        if (uiState.showUnplayedOnly) {
+                            UnplayedOptions(
+                                uiState = uiState,
+                                onToggleSystem = { viewModel.toggleSystem(it) },
+                                onShowSubsetsChanged = { viewModel.onShowSubsetsChanged(it) },
+                            )
+                        }
                         PullToRefreshBox(
                             isRefreshing = uiState.isRefreshing,
                             onRefresh = { viewModel.refresh() },
@@ -147,6 +165,15 @@ fun GameLibraryScreen(
                                     importState = uiState.wishlistImport,
                                     onImport = { viewModel.importWantToPlay() },
                                     onDismissImport = { viewModel.dismissWishlistImport() },
+                                )
+                            } else if (uiState.showUnplayedOnly) {
+                                UnplayedList(
+                                    uiState = uiState,
+                                    onGameClick = onGameClick,
+                                    onToggleWishlist = { viewModel.toggleWishlistEntry(it.toWishlistEntry()) },
+                                    onRetryLibrary = { viewModel.retry() },
+                                    onRetryLists = { viewModel.retryGameLists() },
+                                    onGoToSettings = onNavigateToSettings,
                                 )
                             } else {
                                 when (val state = uiState.games) {

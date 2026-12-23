@@ -161,6 +161,20 @@ class UserPreferencesRepositoryTest {
         }
 
     @Test
+    fun `unplayed systems default to all three, persist, can be empty and survive clearing`() =
+        runTest {
+            val repository = repo()
+            assertEquals(setOf(4, 5, 6), repository.unplayedSystemIdsFlow.first())
+
+            repository.setUnplayedSystemIds(setOf(5))
+            repository.clearCredentials()
+            assertEquals(setOf(5), repository.unplayedSystemIdsFlow.first())
+
+            repository.setUnplayedSystemIds(emptySet())
+            assertTrue(repository.unplayedSystemIdsFlow.first().isEmpty())
+        }
+
+    @Test
     fun `clearing credentials also clears favorites and the notification opt-in but keeps the theme`() =
         runTest {
             val repository = repo()

@@ -89,7 +89,7 @@ class RetroAchievementsRepositoryTest {
         }
 
     @Test
-    fun `getAllGamesProgress stops at the safety cap instead of paging forever`() =
+    fun `getAllGamesProgress fails at the safety cap instead of paging forever`() =
         runTest {
             var callCount = 0
             val api =
@@ -108,10 +108,10 @@ class RetroAchievementsRepositoryTest {
                     },
                 )
 
-            val result = RetroAchievementsRepository(api).getAllGamesProgress(sampleCredentials).getOrThrow()
+            val result = RetroAchievementsRepository(api).getAllGamesProgress(sampleCredentials)
 
-            assertEquals(3, callCount)
-            assertEquals(1500, result.size)
+            assertEquals(40, callCount)
+            assertTrue(result.exceptionOrNull() is RetroApiException.UnexpectedError)
         }
 
     private fun wantToPlay(vararg ids: Int) = ids.map { WantToPlayGame(gameId = it, title = "Sample $it") }
