@@ -17,8 +17,8 @@ What you can do
   and the current Achievement of the Week.
 - Library: every game you've played with completion progress. Pin favorites with a star, and keep a
   wishlist of games you want to play with a bookmark. Import your Want to Play list from the site.
-- Unplayed games: find games you haven't started on about 40 systems, or narrow the list to Pokémon
-  games and hacks.
+- Unplayed games: find games you haven't started on about 40 systems, or narrow the list to a
+  series such as Pokémon, Mario or Zelda.
 - Search: one search across your games and recent unlocks.
 - Game details: every achievement with its badge, points, unlock date and rarity. Filter by unlocked
   or locked, and sort by date, points, rarity or title.

@@ -89,6 +89,8 @@ requirements; see the linked issues for full acceptance criteria.
   Unplayed list to a preset series (Pokémon), defined in the app by keywords and game IDs.
 - **More systems** ([#55](https://github.com/lipofefeyt/RetroCompanion/issues/55)) — About 40 systems
   in the Unplayed view, picked from a checklist grouped by maker. The Game Boy family is the default.
+- **More series** ([#56](https://github.com/lipofefeyt/RetroCompanion/issues/56)) — Castlevania, Final
+  Fantasy, Mario, Mega Man, Sonic and Zelda, matched by title, with exclusions for known false matches.
 
 ## Streaks & milestones
 

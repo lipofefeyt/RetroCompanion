@@ -12,11 +12,38 @@ data class SeriesPreset(
     val titleKeywords: List<String>,
     /** Games in the series that no keyword finds. */
     val extraGameIds: Set<Int> = emptySet(),
+    /** A keyword match whose title also contains one of these is not in the series. */
+    val excludedKeywords: List<String> = emptyList(),
 )
 
-/** Every series offered. Adding one here is all it takes. */
+/**
+ * Every series offered, in display order. Adding one here is all it takes. Keywords were checked
+ * against the lists of every [GameSystem] on 2027-01-01.
+ */
 val SERIES_PRESETS =
     listOf(
+        SeriesPreset(
+            id = "castlevania",
+            label = "Castlevania",
+            // Not "dracula": other games use the name.
+            titleKeywords = listOf("castlevania", "akumajou", "vampire killer", "kid dracula"),
+        ),
+        SeriesPreset(
+            id = "final_fantasy",
+            label = "Final Fantasy",
+            titleKeywords = listOf("final fantasy"),
+        ),
+        SeriesPreset(
+            id = "mario",
+            label = "Mario",
+            titleKeywords = listOf("mario", "luigi"),
+        ),
+        SeriesPreset(
+            id = "mega_man",
+            label = "Mega Man",
+            titleKeywords = listOf("mega man", "megaman", "rockman"),
+            excludedKeywords = listOf("megamania"),
+        ),
         SeriesPreset(
             id = "pokemon",
             label = "Pokémon",
@@ -40,6 +67,17 @@ val SERIES_PRESETS =
                     9977, // Zelda: Sacred Paradox (GBA)
                 ),
         ),
+        SeriesPreset(
+            id = "sonic",
+            label = "Sonic",
+            titleKeywords = listOf("sonic", "robotnik", "tails adventure", "chaotix"),
+            excludedKeywords = listOf("supersonic"),
+        ),
+        SeriesPreset(
+            id = "zelda",
+            label = "Zelda",
+            titleKeywords = listOf("zelda"),
+        ),
     )
 
 private const val SUBSET_MARKER = " [Subset - "
@@ -52,8 +90,11 @@ val GameListEntry.isSubset: Boolean
  * belongs when its base game (same system, the title before the subset marker) does.
  */
 fun List<GameListEntry>.inSeries(series: SeriesPreset): List<GameListEntry> {
-    fun matches(game: GameListEntry) =
-        game.gameId in series.extraGameIds || series.titleKeywords.any { titleMatches(game.title, it) }
+    fun matches(game: GameListEntry): Boolean {
+        fun titleHasAny(keywords: List<String>) = keywords.any { titleMatches(game.title, it) }
+        return game.gameId in series.extraGameIds ||
+            (titleHasAny(series.titleKeywords) && !titleHasAny(series.excludedKeywords))
+    }
 
     val members = filter(::matches)
     val memberTitles = members.mapTo(HashSet()) { it.consoleId to it.title }

@@ -8,10 +8,13 @@ All notable changes to RetroCompanion. The full release notes, with download lin
 ### Added
 - About 40 systems in the Unplayed filter, including NES, SNES, Mega Drive, PlayStation and Arcade.
   Choose them from a checklist.
+- Six more series in the Unplayed filter: Castlevania, Final Fantasy, Mario, Mega Man, Sonic and
+  Zelda.
 
 ### Changed
 - When RetroAchievements limits requests, the app waits and retries game lists by itself, and stops
   asking if the limit lasts.
+- Changing a filter in the Unplayed view now shows the list from the top.
 - Updated the libraries the app is built with.
 
 ## 1.1.0

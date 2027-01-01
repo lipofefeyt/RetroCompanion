@@ -59,6 +59,46 @@ class SeriesTest {
     }
 
     @Test
+    fun `each title belongs to the expected series only`() {
+        val expected =
+            mapOf(
+                "Castlevania: Sample" to "castlevania",
+                "Akumajou Sample" to "castlevania",
+                "~Hack~ Final Fantasy Sample" to "final_fantasy",
+                "Super Mario Sample" to "mario",
+                "Luigi's Sample" to "mario",
+                "Mega Man Sample" to "mega_man",
+                "Megaman Sample" to "mega_man",
+                "Rockman Sample" to "mega_man",
+                "Pokémon Sample" to "pokemon",
+                "SegaSonic Sample" to "sonic",
+                "Dr. Robotnik's Sample" to "sonic",
+                "The Legend of Zelda: Sample" to "zelda",
+                "MegaMania" to null,
+                "Aerobiz Supersonic" to null,
+                "Dracula: Undead Awakening" to null,
+            )
+
+        expected.forEach { (title, seriesId) ->
+            val found = SERIES_PRESETS.filter { ids(it, game(1, title)).isNotEmpty() }.map { it.id }
+            assertEquals(title, listOfNotNull(seriesId), found)
+        }
+    }
+
+    @Test
+    fun `an extra id is kept even when its title is excluded`() {
+        val series = SeriesPreset("sample", "Sample", listOf("quest"), setOf(7), excludedKeywords = listOf("request"))
+
+        assertEquals(listOf(4, 7), ids(series, game(4, "Sample Quest"), game(5, "Request"), game(7, "Request 2")))
+    }
+
+    @Test
+    fun `series have unique ids and are in alphabetical order`() {
+        assertEquals(SERIES_PRESETS.size, SERIES_PRESETS.distinctBy { it.id }.size)
+        assertEquals(SERIES_PRESETS.map { it.label }.sorted(), SERIES_PRESETS.map { it.label })
+    }
+
+    @Test
     fun `the Pokemon preset has the thirteen extra ids`() {
         assertEquals(13, pokemon.extraGameIds.size)
     }
