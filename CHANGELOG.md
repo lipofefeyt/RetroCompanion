@@ -3,7 +3,7 @@
 All notable changes to RetroCompanion. The full release notes, with download links, are on the
 [GitHub releases page](https://github.com/lipofefeyt/RetroCompanion/releases).
 
-## Unreleased
+## 1.1.0
 
 ### Added
 - An Unplayed filter in the Library: Game Boy, Game Boy Color and Game Boy Advance games you
