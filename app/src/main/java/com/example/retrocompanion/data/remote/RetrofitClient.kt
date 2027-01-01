@@ -7,15 +7,16 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
-
     private const val BASE_URL = "https://retroachievements.org/API/"
 
-    private val gson = GsonBuilder()
-        .setLenient()
-        .create()
+    private val gson =
+        GsonBuilder()
+            .setLenient()
+            .create()
 
     private val okHttpClient by lazy {
-        OkHttpClient.Builder()
+        OkHttpClient
+            .Builder()
             .addInterceptor(RedactingLoggingInterceptor())
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
@@ -23,7 +24,8 @@ object RetrofitClient {
     }
 
     val api: RetroAchievementsApi by lazy {
-        Retrofit.Builder()
+        Retrofit
+            .Builder()
             .baseUrl(BASE_URL)
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create(gson))

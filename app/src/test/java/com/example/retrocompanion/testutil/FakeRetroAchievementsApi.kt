@@ -2,6 +2,7 @@ package com.example.retrocompanion.testutil
 
 import com.example.retrocompanion.data.model.AchievementOfTheWeekResponse
 import com.example.retrocompanion.data.model.GameInfo
+import com.example.retrocompanion.data.model.GameListEntry
 import com.example.retrocompanion.data.model.RecentUnlock
 import com.example.retrocompanion.data.model.RecentlyPlayedGame
 import com.example.retrocompanion.data.model.UserCompletionProgressPage
@@ -32,9 +33,9 @@ class FakeRetroAchievementsApi(
         { _, _ -> UserCompletionProgressPage() },
     var earnedBetweenResult: suspend (from: Long, to: Long) -> List<RecentUnlock> = { _, _ -> emptyList() },
     var wantToPlayResult: suspend (count: Int, offset: Int) -> WantToPlayPage = { _, _ -> WantToPlayPage() },
-    var achievementOfTheWeekResult: suspend () -> AchievementOfTheWeekResponse = { AchievementOfTheWeekResponse() }
+    var achievementOfTheWeekResult: suspend () -> AchievementOfTheWeekResponse = { AchievementOfTheWeekResponse() },
+    var gameListResult: suspend (consoleId: Int) -> List<GameListEntry?> = { emptyList() },
 ) : RetroAchievementsApi {
-
     /** The lookback (m) of the most recent getRecentAchievements call, for asserting on it. */
     var lastRecentMinutes: Int? = null
         private set
@@ -46,21 +47,21 @@ class FakeRetroAchievementsApi(
         apiKey: String,
         targetUser: String,
         gamesCount: Int,
-        achievementsCount: Int
+        achievementsCount: Int,
     ): UserProfileSummary = userSummaryResult()
 
     override suspend fun getRecentlyPlayedGames(
         authUser: String,
         apiKey: String,
         targetUser: String,
-        count: Int
+        count: Int,
     ): List<RecentlyPlayedGame> = recentlyPlayedGamesResult()
 
     override suspend fun getRecentAchievements(
         authUser: String,
         apiKey: String,
         targetUser: String,
-        minutes: Int
+        minutes: Int,
     ): List<RecentUnlock> {
         lastRecentMinutes = minutes
         recentCallCount++
@@ -71,7 +72,7 @@ class FakeRetroAchievementsApi(
         authUser: String,
         apiKey: String,
         targetUser: String,
-        gameId: Int
+        gameId: Int,
     ): GameInfo = gameInfoResult()
 
     override suspend fun getAchievementsEarnedBetween(
@@ -79,12 +80,12 @@ class FakeRetroAchievementsApi(
         apiKey: String,
         targetUser: String,
         from: Long,
-        to: Long
+        to: Long,
     ): List<RecentUnlock> = earnedBetweenResult(from, to)
 
     override suspend fun getAchievementOfTheWeek(
         authUser: String,
-        apiKey: String
+        apiKey: String,
     ): AchievementOfTheWeekResponse = achievementOfTheWeekResult()
 
     override suspend fun getUserWantToPlayList(
@@ -92,14 +93,21 @@ class FakeRetroAchievementsApi(
         apiKey: String,
         targetUser: String,
         count: Int,
-        offset: Int
+        offset: Int,
     ): WantToPlayPage = wantToPlayResult(count, offset)
+
+    override suspend fun getGameList(
+        authUser: String,
+        apiKey: String,
+        consoleId: Int,
+        onlyWithAchievements: Int,
+    ): List<GameListEntry?> = gameListResult(consoleId)
 
     override suspend fun getUserCompletionProgress(
         authUser: String,
         apiKey: String,
         targetUser: String,
         count: Int,
-        offset: Int
+        offset: Int,
     ): UserCompletionProgressPage = completionProgressResult(count, offset)
 }

@@ -6,7 +6,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UnlockChunksTest {
-
     private val now = UnlockActivity.parseUnlockMillis("2026-03-11 12:00:00")!!
     private val nowSeconds = now / 1000
 
@@ -53,11 +52,12 @@ class UnlockChunksTest {
 
         val justEnded = UnlockChunks.Chunk(index = 0, fromEpochSeconds = 0, toEpochSeconds = nowSeconds - 3600)
         assertFalse(justEnded.isSettled(now))
-        val longAgo = UnlockChunks.Chunk(
-            index = 0,
-            fromEpochSeconds = 0,
-            toEpochSeconds = nowSeconds - (UnlockChunks.SETTLE_DAYS + 1) * 86_400L
-        )
+        val longAgo =
+            UnlockChunks.Chunk(
+                index = 0,
+                fromEpochSeconds = 0,
+                toEpochSeconds = nowSeconds - (UnlockChunks.SETTLE_DAYS + 1) * 86_400L,
+            )
         assertTrue(longAgo.isSettled(now))
     }
 }

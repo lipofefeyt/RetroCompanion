@@ -44,7 +44,7 @@ import androidx.lifecycle.LifecycleOwner
 fun UnlockNotificationsSection(
     enabled: Boolean,
     onEnabledChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     var canPost by remember { mutableStateOf(NotificationPermission.canPost(context)) }
@@ -54,52 +54,56 @@ fun UnlockNotificationsSection(
     // Coming back from system settings: pick up any change the user made there.
     val lifecycleOwner = context as? LifecycleOwner
     DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                canPost = NotificationPermission.canPost(context)
-                if (canPost) showBlocked = false
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    canPost = NotificationPermission.canPost(context)
+                    if (canPost) showBlocked = false
+                }
             }
-        }
         lifecycleOwner?.lifecycle?.addObserver(observer)
         onDispose { lifecycleOwner?.lifecycle?.removeObserver(observer) }
     }
 
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        canPost = NotificationPermission.canPost(context)
-        if (canPost) {
-            showBlocked = false
-            onEnabledChange(true)
-        } else {
-            showBlocked = true
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+            canPost = NotificationPermission.canPost(context)
+            if (canPost) {
+                showBlocked = false
+                onEnabledChange(true)
+            } else {
+                showBlocked = true
+            }
         }
-    }
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
-        )
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+            ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = "Unlock notifications",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = "Get a notification when you unlock a new achievement. The app checks " +
-                            "RetroAchievements about every 15 minutes while you have a connection, so " +
-                            "a notification can arrive up to about 15 minutes after the unlock " +
-                            "(longer if your phone is saving battery).",
+                        text =
+                            "Get a notification when you unlock a new achievement. The app checks " +
+                                "RetroAchievements about every 15 minutes while you have a connection, so " +
+                                "a notification can arrive up to about 15 minutes after the unlock " +
+                                "(longer if your phone is saving battery).",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Switch(
@@ -115,20 +119,21 @@ fun UnlockNotificationsSection(
                             else -> showBlocked = true
                         }
                     },
-                    modifier = Modifier.padding(start = 12.dp)
+                    modifier = Modifier.padding(start = 12.dp),
                 )
             }
 
             if (showBlocked || (enabled && !canPost)) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = if (enabled) {
-                        "Notifications are turned off for RetroCompanion in system settings, so you won't see any."
-                    } else {
-                        "Notifications are blocked for RetroCompanion, so this can't be turned on yet."
-                    },
+                    text =
+                        if (enabled) {
+                            "Notifications are turned off for RetroCompanion in system settings, so you won't see any."
+                        } else {
+                            "Notifications are blocked for RetroCompanion, so this can't be turned on yet."
+                        },
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error
+                    color = MaterialTheme.colorScheme.error,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedButton(onClick = { context.startActivity(NotificationPermission.settingsIntent(context)) }) {
@@ -146,7 +151,7 @@ fun UnlockNotificationsSection(
                 Text(
                     "RetroCompanion needs your permission to show a notification when you unlock an " +
                         "achievement. Android will ask you next. Nothing is sent anywhere except " +
-                        "your own RetroAchievements requests."
+                        "your own RetroAchievements requests.",
                 )
             },
             confirmButton = {
@@ -157,7 +162,7 @@ fun UnlockNotificationsSection(
             },
             dismissButton = {
                 TextButton(onClick = { showExplanation = false }) { Text("Not now") }
-            }
+            },
         )
     }
 }

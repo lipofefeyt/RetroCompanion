@@ -79,6 +79,15 @@ requirements; see the linked issues for full acceptance criteria.
     One-way, merge-only import via `API_GetUserWantToPlayList.php` (paged, `c` max 500). Nothing is
     removed locally and nothing is sent back to the site.
 
+## Unplayed games
+
+- **Game lists** ([#50](https://github.com/lipofefeyt/RetroCompanion/issues/50)) — Per-system lists
+  from `API_GetGameList.php`, cached for 7 days.
+- **Unplayed filter** ([#51](https://github.com/lipofefeyt/RetroCompanion/issues/51)) — A Library
+  filter for games with no achievement earned on the chosen systems, with accent-insensitive search.
+- **Series filter** ([#52](https://github.com/lipofefeyt/RetroCompanion/issues/52)) — Narrows the
+  Unplayed list to a preset series (Pokémon), defined in the app by keywords and game IDs.
+
 ## Streaks & milestones
 
 21. **Unlock streaks and heatmap** ([#28](https://github.com/lipofefeyt/RetroCompanion/issues/28)) —

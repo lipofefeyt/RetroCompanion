@@ -10,9 +10,8 @@ class FakeUserCredentialsSource(
     initial: UserCredentials = UserCredentials(),
     initialFavorites: Set<Int> = emptySet(),
     initialThemeMode: ThemeMode = ThemeMode.SYSTEM,
-    initialUnlockNotifications: Boolean = false
+    initialUnlockNotifications: Boolean = false,
 ) : UserCredentialsSource {
-
     private val state = MutableStateFlow(initial)
     override val userCredentialsFlow: Flow<UserCredentials> = state
 
@@ -25,6 +24,12 @@ class FakeUserCredentialsSource(
     private val unlockNotificationsState = MutableStateFlow(initialUnlockNotifications)
     override val unlockNotificationsEnabledFlow: Flow<Boolean> = unlockNotificationsState
 
+    private val unplayedSystemsState = MutableStateFlow(setOf(4, 5, 6))
+    override val unplayedSystemIdsFlow: Flow<Set<Int>> = unplayedSystemsState
+
+    private val unplayedSeriesState = MutableStateFlow<String?>(null)
+    override val unplayedSeriesIdFlow: Flow<String?> = unplayedSeriesState
+
     var lastSavedUsername: String? = null
         private set
     var lastSavedApiKey: String? = null
@@ -32,7 +37,10 @@ class FakeUserCredentialsSource(
     var clearCount: Int = 0
         private set
 
-    override suspend fun saveUserCredentials(username: String, apiKey: String) {
+    override suspend fun saveUserCredentials(
+        username: String,
+        apiKey: String,
+    ) {
         lastSavedUsername = username
         lastSavedApiKey = apiKey
         state.value = UserCredentials(username = username, apiKey = apiKey)
@@ -57,6 +65,14 @@ class FakeUserCredentialsSource(
 
     override suspend fun setUnlockNotificationsEnabled(enabled: Boolean) {
         unlockNotificationsState.value = enabled
+    }
+
+    override suspend fun setUnplayedSystemIds(ids: Set<Int>) {
+        unplayedSystemsState.value = ids
+    }
+
+    override suspend fun setUnplayedSeriesId(id: String?) {
+        unplayedSeriesState.value = id
     }
 
     override suspend fun setThemeMode(mode: ThemeMode) {

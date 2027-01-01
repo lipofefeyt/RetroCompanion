@@ -13,7 +13,7 @@ data class PlannedNotification(
     val text: String,
     val gameId: Int?,
     val description: String? = null,
-    val iconUrl: String? = null
+    val iconUrl: String? = null,
 )
 
 /**
@@ -31,33 +31,35 @@ object UnlockNotificationPlan {
         if (unlocks.isEmpty()) return emptyList()
         if (unlocks.size > MAX_INDIVIDUAL) {
             val games = unlocks.mapNotNull { it.gameTitle?.takeIf { title -> title.isNotBlank() } }.distinct()
-            val text = when (games.size) {
-                0 -> "Open RetroCompanion to see them."
-                1 -> games.single()
-                else -> "${games.first()} and ${games.size - 1} more"
-            }
+            val text =
+                when (games.size) {
+                    0 -> "Open RetroCompanion to see them."
+                    1 -> games.single()
+                    else -> "${games.first()} and ${games.size - 1} more"
+                }
             val onlyGame = unlocks.mapNotNull { it.gameId }.distinct().singleOrNull()
             return listOf(
                 PlannedNotification(
                     id = SUMMARY_ID,
                     title = "${unlocks.size} new achievements unlocked",
                     text = text,
-                    gameId = onlyGame
-                )
+                    gameId = onlyGame,
+                ),
             )
         }
         return unlocks.map { unlock ->
-            val details = listOfNotNull(
-                unlock.gameTitle?.takeIf { it.isNotBlank() },
-                unlock.points.takeIf { it > 0 }?.let { "$it pts" }
-            ).joinToString(" · ")
+            val details =
+                listOfNotNull(
+                    unlock.gameTitle?.takeIf { it.isNotBlank() },
+                    unlock.points.takeIf { it > 0 }?.let { "$it pts" },
+                ).joinToString(" · ")
             PlannedNotification(
                 id = unlock.achievementId,
                 title = unlock.title.ifBlank { "Achievement unlocked" },
                 text = details.ifEmpty { "Achievement unlocked" },
                 gameId = unlock.gameId,
                 description = unlock.description?.takeIf { it.isNotBlank() },
-                iconUrl = unlock.displayBadgeUrl.takeIf { it.isNotBlank() }
+                iconUrl = unlock.displayBadgeUrl.takeIf { it.isNotBlank() },
             )
         }
     }

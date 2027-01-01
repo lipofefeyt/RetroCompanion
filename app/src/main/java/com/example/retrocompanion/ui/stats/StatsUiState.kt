@@ -9,5 +9,5 @@ data class StatsUiState(
     val isRefreshing: Boolean = false,
     val profile: SectionState<UserProfileSummary> = SectionState.Loading,
     val libraryStats: SectionState<LibraryStats> = SectionState.Loading,
-    val activity: SectionState<UnlockActivity> = SectionState.Loading
+    val activity: SectionState<UnlockActivity> = SectionState.Loading,
 )

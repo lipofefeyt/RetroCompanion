@@ -7,5 +7,5 @@ import com.example.retrocompanion.ui.common.SectionState
 data class ProfileUiState(
     val credentialsStatus: CredentialsStatus = CredentialsStatus.Resolving,
     val isRefreshing: Boolean = false,
-    val profile: SectionState<UserProfileSummary> = SectionState.Loading
+    val profile: SectionState<UserProfileSummary> = SectionState.Loading,
 )

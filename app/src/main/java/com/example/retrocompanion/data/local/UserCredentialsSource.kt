@@ -14,9 +14,27 @@ interface UserCredentialsSource {
     val favoriteGameIdsFlow: Flow<Set<Int>>
     val themeModeFlow: Flow<ThemeMode>
     val unlockNotificationsEnabledFlow: Flow<Boolean>
-    suspend fun saveUserCredentials(username: String, apiKey: String)
+
+    /** Systems chosen in the Library's Unplayed filter. */
+    val unplayedSystemIdsFlow: Flow<Set<Int>>
+
+    /** The series chosen in the Unplayed filter; null for all. */
+    val unplayedSeriesIdFlow: Flow<String?>
+
+    suspend fun saveUserCredentials(
+        username: String,
+        apiKey: String,
+    )
+
     suspend fun clearCredentials()
+
     suspend fun toggleFavoriteGame(gameId: Int)
+
     suspend fun setThemeMode(mode: ThemeMode)
+
     suspend fun setUnlockNotificationsEnabled(enabled: Boolean)
+
+    suspend fun setUnplayedSystemIds(ids: Set<Int>)
+
+    suspend fun setUnplayedSeriesId(id: String?)
 }

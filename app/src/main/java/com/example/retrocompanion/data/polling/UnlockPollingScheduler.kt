@@ -13,12 +13,16 @@ import java.util.concurrent.TimeUnit
 /** Something that can start and stop background unlock polling; faked in tests. */
 interface PollingScheduler {
     fun enable()
+
     fun disable()
 }
 
 /** The real [PollingScheduler]. Touches WorkManager only when actually used. */
-class WorkManagerPollingScheduler(private val context: Context) : PollingScheduler {
+class WorkManagerPollingScheduler(
+    private val context: Context,
+) : PollingScheduler {
     override fun enable() = UnlockPollingScheduler.enable(context)
+
     override fun disable() = UnlockPollingScheduler.disable(context)
 }
 
@@ -36,7 +40,7 @@ object UnlockPollingScheduler {
             UNIQUE_WORK_NAME,
             // KEEP so re-enabling (or the app restarting) doesn't reset the timer.
             ExistingPeriodicWorkPolicy.KEEP,
-            buildRequest()
+            buildRequest(),
         )
     }
 
@@ -47,10 +51,10 @@ object UnlockPollingScheduler {
     internal fun buildRequest(): PeriodicWorkRequest =
         PeriodicWorkRequestBuilder<UnlockPollWorker>(INTERVAL_MINUTES, TimeUnit.MINUTES)
             .setConstraints(
-                Constraints.Builder()
+                Constraints
+                    .Builder()
                     .setRequiredNetworkType(NetworkType.CONNECTED)
-                    .build()
-            )
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_MINUTES, TimeUnit.MINUTES)
+                    .build(),
+            ).setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_MINUTES, TimeUnit.MINUTES)
             .build()
 }

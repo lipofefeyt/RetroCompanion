@@ -7,9 +7,11 @@ package com.example.retrocompanion.data.local
  */
 interface CacheDao {
     suspend fun get(key: String): CacheEntryEntity?
+
     suspend fun upsert(entry: CacheEntryEntity)
 
     /** Deletes every entry for one user, keyed by the "<username>:" prefix convention in [CacheKeys]. */
     suspend fun clearForUser(usernamePrefix: String)
+
     suspend fun clearAll()
 }

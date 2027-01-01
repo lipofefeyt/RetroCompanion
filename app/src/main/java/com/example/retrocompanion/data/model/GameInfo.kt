@@ -10,27 +10,20 @@ import com.google.gson.annotations.SerializedName
 data class GameInfo(
     @SerializedName(value = "ID", alternate = ["id"])
     val gameId: Int = 0,
-
     @SerializedName(value = "Title", alternate = ["title"])
     val title: String = "",
-
     @SerializedName(value = "ConsoleName", alternate = ["consoleName"])
     val consoleName: String? = null,
-
     @SerializedName(value = "ImageIcon", alternate = ["imageIcon"])
     val imageIcon: String? = null,
-
     @SerializedName(value = "ImageBoxArt", alternate = ["imageBoxArt"])
     val imageBoxArt: String? = null,
-
     @SerializedName(value = "NumAwardedToUser", alternate = ["numAwardedToUser"])
     val numAwardedToUser: Int = 0,
-
     @SerializedName(value = "Achievements", alternate = ["achievements"])
     val achievements: Map<String, GameAchievement>? = null,
-
     @SerializedName(value = "NumDistinctPlayersCasual", alternate = ["numDistinctPlayersCasual"])
-    val numDistinctPlayersCasual: Int = 0
+    val numDistinctPlayersCasual: Int = 0,
 ) {
     val iconUrl: String
         get() = resolveImageUrl(imageIcon)

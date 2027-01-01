@@ -3,7 +3,10 @@ package com.example.retrocompanion.ui.components
 import java.util.concurrent.TimeUnit
 
 /** "Just now" / "5 minutes ago" / "3 hours ago" / "2 days ago", for a "showing cached data from…" label. */
-fun formatRelativeTime(timestampMillis: Long, nowMillis: Long = System.currentTimeMillis()): String {
+fun formatRelativeTime(
+    timestampMillis: Long,
+    nowMillis: Long = System.currentTimeMillis(),
+): String {
     val deltaMillis = (nowMillis - timestampMillis).coerceAtLeast(0)
     val minutes = TimeUnit.MILLISECONDS.toMinutes(deltaMillis)
     val hours = TimeUnit.MILLISECONDS.toHours(deltaMillis)

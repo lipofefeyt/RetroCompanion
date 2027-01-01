@@ -59,7 +59,9 @@ Share an earned achievement as an image:
 - **Home** — recently played games with progress and the last 7 days of unlocks.
 - **Search** — one search over your whole library and recently unlocked achievements.
 - **Library** — every game with completion progress, favorites (star) and a local **wishlist**
-  (bookmark) you can filter to and seed from your RetroAchievements Want to Play list.
+  (bookmark) you can filter to and seed from your RetroAchievements Want to Play list. An
+  **Unplayed** filter lists Game Boy, Color and Advance games you haven't started, optionally only
+  Pokémon games and hacks.
 - **Stats** — totals, per-console averages, games closest to mastery, daily unlock streaks and a
   26-week heatmap.
 - **Game Details** — full achievement list with rarity, filters and sorting; share a completed game

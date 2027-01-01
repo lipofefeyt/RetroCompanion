@@ -14,7 +14,6 @@ import org.junit.Test
  * (no Android Keystore involved), so this runs as a plain unit test with sample data only.
  */
 class AeadCredentialsCipherTest {
-
     private lateinit var cipher: AeadCredentialsCipher
 
     @Before

@@ -6,7 +6,10 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
-enum class ShareCardKind(val label: String, val placeholderGlyph: String) {
+enum class ShareCardKind(
+    val label: String,
+    val placeholderGlyph: String,
+) {
     /** Every achievement earned in hardcore mode. */
     MASTERY("MASTERED", "🎮"),
 
@@ -17,7 +20,7 @@ enum class ShareCardKind(val label: String, val placeholderGlyph: String) {
     RARE_ACHIEVEMENT("RARE ACHIEVEMENT", "🏆"),
 
     /** Any other earned achievement. */
-    ACHIEVEMENT("ACHIEVEMENT UNLOCKED", "🏆")
+    ACHIEVEMENT("ACHIEVEMENT UNLOCKED", "🏆"),
 }
 
 /**
@@ -31,14 +34,13 @@ data class ShareCardContent(
     val subtitle: String?,
     val description: String?,
     val stats: String,
-    val iconUrl: String
+    val iconUrl: String,
 ) {
     companion object {
         /** An achievement counts as "rare" when under this share of players have earned it. */
         const val RARE_THRESHOLD_PERCENT = 10f
 
-        fun isRare(rarityPercent: Float?): Boolean =
-            rarityPercent != null && rarityPercent < RARE_THRESHOLD_PERCENT
+        fun isRare(rarityPercent: Float?): Boolean = rarityPercent != null && rarityPercent < RARE_THRESHOLD_PERCENT
 
         /** True when the game has achievements and the user has earned all of them. */
         fun isCompleted(game: GameInfo): Boolean {
@@ -55,70 +57,80 @@ data class ShareCardContent(
         fun forAchievement(
             game: GameInfo,
             achievement: GameAchievement,
-            locale: Locale = Locale.getDefault()
+            locale: Locale = Locale.getDefault(),
         ): ShareCardContent? {
             if (!achievement.isEarned) return null
             val hardcore = achievement.isEarnedHardcore
-            val date = formatDate(
-                if (hardcore) achievement.dateEarnedHardcore else achievement.dateEarned,
-                locale
-            )
+            val date =
+                formatDate(
+                    if (hardcore) achievement.dateEarnedHardcore else achievement.dateEarned,
+                    locale,
+                )
             val rarity = game.rarityPercent(achievement)
-            val stats = buildList {
-                add("${achievement.points} pts")
-                rarity?.let {
-                    add(String.format(locale, "%.1f%% of players", it))
-                }
-                if (date != null) add(if (hardcore) "Hardcore $date" else "Unlocked $date")
-            }.joinToString(" · ")
+            val stats =
+                buildList {
+                    add("${achievement.points} pts")
+                    rarity?.let {
+                        add(String.format(locale, "%.1f%% of players", it))
+                    }
+                    if (date != null) add(if (hardcore) "Hardcore $date" else "Unlocked $date")
+                }.joinToString(" · ")
             return ShareCardContent(
                 kind = if (isRare(rarity)) ShareCardKind.RARE_ACHIEVEMENT else ShareCardKind.ACHIEVEMENT,
                 title = achievement.title,
-                subtitle = listOfNotNull(game.title.takeIf { it.isNotBlank() }, game.consoleName?.takeIf { it.isNotBlank() })
-                    .joinToString(" · ")
-                    .takeIf { it.isNotEmpty() },
+                subtitle =
+                    listOfNotNull(game.title.takeIf { it.isNotBlank() }, game.consoleName?.takeIf { it.isNotBlank() })
+                        .joinToString(" · ")
+                        .takeIf { it.isNotEmpty() },
                 description = achievement.description?.takeIf { it.isNotBlank() },
                 stats = stats,
-                iconUrl = achievement.badgeUrl
+                iconUrl = achievement.badgeUrl,
             )
         }
 
         /** A card for a finished game, or null if the user hasn't earned every achievement. */
         fun forCompletion(
             game: GameInfo,
-            locale: Locale = Locale.getDefault()
+            locale: Locale = Locale.getDefault(),
         ): ShareCardContent? {
             if (!isCompleted(game)) return null
             val mastered = isMastered(game)
             val achievements = game.achievements.orEmpty().values
-            val date = formatDate(
-                achievements.mapNotNull { if (mastered) it.dateEarnedHardcore else it.dateEarned }.maxOrNull(),
-                locale
-            )
-            val stats = buildList {
-                add("${achievements.size} achievements")
-                add("${achievements.sumOf { it.points }} pts")
-                if (date != null) add(if (mastered) "Mastered $date" else "Completed $date")
-            }.joinToString(" · ")
+            val date =
+                formatDate(
+                    achievements.mapNotNull { if (mastered) it.dateEarnedHardcore else it.dateEarned }.maxOrNull(),
+                    locale,
+                )
+            val stats =
+                buildList {
+                    add("${achievements.size} achievements")
+                    add("${achievements.sumOf { it.points }} pts")
+                    if (date != null) add(if (mastered) "Mastered $date" else "Completed $date")
+                }.joinToString(" · ")
             return ShareCardContent(
                 kind = if (mastered) ShareCardKind.MASTERY else ShareCardKind.COMPLETION,
                 title = game.title,
                 subtitle = game.consoleName?.takeIf { it.isNotBlank() },
                 description = null,
                 stats = stats,
-                iconUrl = game.iconUrl
+                iconUrl = game.iconUrl,
             )
         }
 
         /** "2026-03-03 14:22:10" -> "Mar 3, 2026"; null if blank or malformed. */
-        internal fun formatDate(raw: String?, locale: Locale): String? {
+        internal fun formatDate(
+            raw: String?,
+            locale: Locale,
+        ): String? {
             if (raw.isNullOrBlank()) return null
             return try {
                 val utc = TimeZone.getTimeZone("UTC")
-                val parsed = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
-                    timeZone = utc
-                    isLenient = false
-                }.parse(raw.trim()) ?: return null
+                val parsed =
+                    SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
+                        .apply {
+                            timeZone = utc
+                            isLenient = false
+                        }.parse(raw.trim()) ?: return null
                 SimpleDateFormat("MMM d, yyyy", locale).apply { timeZone = utc }.format(parsed)
             } catch (_: Exception) {
                 null

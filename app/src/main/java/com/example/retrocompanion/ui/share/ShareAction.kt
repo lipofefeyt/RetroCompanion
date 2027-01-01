@@ -18,13 +18,14 @@ fun rememberShareCardAction(): (ShareCardContent) -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val colors = MaterialTheme.colorScheme
-    val palette = ShareCardPalette(
-        background = colors.background.toArgb(),
-        surface = colors.surfaceVariant.toArgb(),
-        onSurface = colors.onSurface.toArgb(),
-        onSurfaceVariant = colors.onSurfaceVariant.toArgb(),
-        accent = colors.primary.toArgb()
-    )
+    val palette =
+        ShareCardPalette(
+            background = colors.background.toArgb(),
+            surface = colors.surfaceVariant.toArgb(),
+            onSurface = colors.onSurface.toArgb(),
+            onSurfaceVariant = colors.onSurfaceVariant.toArgb(),
+            accent = colors.primary.toArgb(),
+        )
     return { content ->
         scope.launch {
             try {

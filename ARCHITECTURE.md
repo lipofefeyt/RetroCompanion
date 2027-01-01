@@ -13,7 +13,9 @@ The bottom navigation has six tabs; Game Details is reached from them.
 - **Library** (`ui/library`) — the user's full game library with completion progress, hardcore
   unlock counts, client-side title search, and favorites pinned to the top. A **Wishlist** filter
   chip switches to the local wishlist (including games never played) and offers a one-way import of
-  the site's Want to Play list. Supports pull-to-refresh and stale-data indicators; tapping a game
+  the site's Want to Play list. An **Unplayed** chip instead lists the chosen systems' games with
+  no achievement earned (`unplayedGames`, run off the main thread), optionally narrowed to a series
+  (`SERIES_PRESETS`: title keywords plus extra game IDs). Supports pull-to-refresh and stale-data indicators; tapping a game
   opens Game Details.
 - **Stats** (`ui/stats`) — points and rank, library totals (completion, hardcore ratio, mastered /
   near-complete counts, per-console averages), a **Closest to Mastery** list, and **Unlock
@@ -45,10 +47,14 @@ notifications) and opens that game's details, whether the app was closed or alre
   - `DataStoreWishlistRepository` (`WishlistSource`): the local wishlist, kept with title, console
     and icon so it renders offline.
   - `ResponseCache` over `DataStoreCacheDao`: API responses as JSON for stale-while-revalidate.
+  - `GameListCache`: each system's game list in its own file under `noBackupFilesDir`, shared by
+    all accounts and removed by Clear in Settings.
 - `data.remote` — `RetroAchievementsApi` (Retrofit interface), `RetrofitClient` (OkHttp/Gson
   wiring, `RedactingLoggingInterceptor`), and `RetroApiException` (typed failure causes).
 - `data.repository` — `RetroAchievementsRepository`: calls the API, maps failures to
   `RetroApiException` subtypes, and shares identical in-flight requests (see *Rate limiting*).
+  `GameListStore` serves game lists from `GameListCache` for 7 days, then returns them as stale
+  while it refreshes them, one system at a time.
 - `data.polling` — background unlock polling: `UnlockPoller` (one poll), `UnlockDeduper` (pure
   dedup logic) with its `PollingStateStore`, `UnlockPollWorker`/`UnlockPollingScheduler`
   (WorkManager), and `AndroidUnlockNotifier` with `UnlockNotificationPlan` (what to show).

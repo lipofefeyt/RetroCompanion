@@ -18,7 +18,6 @@ import org.junit.Test
  * data models, the same way the Retrofit/Gson stack in [RetrofitClient] would.
  */
 class SampleResponseParsingTest {
-
     private val gson = Gson()
 
     private fun readResource(name: String): String =
@@ -29,7 +28,11 @@ class SampleResponseParsingTest {
     @Test
     fun `parses sample recently played games response`() {
         val json = readResource("sample_recently_played_games.json")
-        val games: List<RecentlyPlayedGame> = gson.fromJson(json, object : TypeToken<List<RecentlyPlayedGame>>() {}.type)
+        val games: List<RecentlyPlayedGame> =
+            gson.fromJson(
+                json,
+                object : TypeToken<List<RecentlyPlayedGame>>() {}.type,
+            )
 
         assertEquals(2, games.size)
 
@@ -181,10 +184,11 @@ class SampleResponseParsingTest {
 
     @Test
     fun `achievement of the week without an unlock list or achievement is handled`() {
-        val noUnlocks = AchievementOfTheWeekResponse(
-            achievement = aotw().achievement,
-            game = aotw().game
-        )
+        val noUnlocks =
+            AchievementOfTheWeekResponse(
+                achievement = aotw().achievement,
+                game = aotw().game,
+            )
         assertEquals(false, noUnlocks.toSummary("sample_user")!!.unlockedByUser)
         assertEquals(null, AchievementOfTheWeekResponse().toSummary("sample_user"))
     }
@@ -200,7 +204,7 @@ class SampleResponseParsingTest {
         assertEquals(null, summary.copy(startAt = "garbage").featuredSinceLabel(java.util.Locale.US))
         assertEquals(
             "https://media.retroachievements.org/Badge/12345.png",
-            summary.copy(badgeName = "12345").badgeUrl
+            summary.copy(badgeName = "12345").badgeUrl,
         )
     }
 

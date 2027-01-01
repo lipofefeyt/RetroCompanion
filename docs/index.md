@@ -26,6 +26,8 @@ notifications.
 
 - **Home:** recently played games, the last 7 days of unlocks and the Achievement of the Week.
 - **Game details:** every achievement with badge, points, rarity, filters and sorting.
+- **Unplayed games:** Game Boy, Game Boy Color and Game Boy Advance games you haven't started, with a
+  Pokémon filter that includes ROM hacks.
 - **Stats:** totals, completion by console, games closest to mastery, streaks and a 26-week heatmap.
 - **Share cards:** turn a completed game or an earned achievement into an image.
 

@@ -9,17 +9,19 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 
 class ShareFilesTest {
-
     @get:Rule
     val tempFolder = TemporaryFolder()
 
     private val now = 10_000_000_000L
 
-    private fun card(dir: File, name: String, modified: Long) =
-        File(dir, name).apply {
-            writeText("png")
-            setLastModified(modified)
-        }
+    private fun card(
+        dir: File,
+        name: String,
+        modified: Long,
+    ) = File(dir, name).apply {
+        writeText("png")
+        setLastModified(modified)
+    }
 
     @Test
     fun `prepareDir creates only the dedicated share folder inside the cache`() {

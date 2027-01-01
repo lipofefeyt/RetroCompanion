@@ -10,7 +10,6 @@ import org.junit.Test
 import java.util.Locale
 
 class ShareCardContentTest {
-
     private val locale = Locale.US
 
     private fun achievement(
@@ -18,7 +17,7 @@ class ShareCardContentTest {
         points: Int = 10,
         earned: String? = null,
         hardcore: String? = null,
-        numAwarded: Int = 0
+        numAwarded: Int = 0,
     ) = GameAchievement(
         id = id,
         title = "Sample Achievement $id",
@@ -27,16 +26,19 @@ class ShareCardContentTest {
         badgeName = "00$id",
         dateEarned = earned,
         dateEarnedHardcore = hardcore,
-        numAwarded = numAwarded
+        numAwarded = numAwarded,
     )
 
-    private fun game(vararg achievements: GameAchievement, players: Int = 1000) = GameInfo(
+    private fun game(
+        vararg achievements: GameAchievement,
+        players: Int = 1000,
+    ) = GameInfo(
         gameId = 1,
         title = "Sample Game",
         consoleName = "Sample Console",
         imageIcon = "/Images/000001.png",
         numDistinctPlayersCasual = players,
-        achievements = achievements.associateBy { it.id.toString() }
+        achievements = achievements.associateBy { it.id.toString() },
     )
 
     @Test
@@ -50,7 +52,14 @@ class ShareCardContentTest {
 
     @Test
     fun `achievement card has title, game line, description, points, rarity and date`() {
-        val earned = achievement(1, points = 25, earned = "2026-03-03 14:22:10", hardcore = "2026-03-03 14:22:10", numAwarded = 23)
+        val earned =
+            achievement(
+                1,
+                points = 25,
+                earned = "2026-03-03 14:22:10",
+                hardcore = "2026-03-03 14:22:10",
+                numAwarded = 23,
+            )
         val card = ShareCardContent.forAchievement(game(earned), earned, locale)!!
 
         assertEquals(ShareCardKind.RARE_ACHIEVEMENT, card.kind)
@@ -131,7 +140,14 @@ class ShareCardContentTest {
     fun `cards never contain account details`() {
         val earned = achievement(1, earned = "2026-03-03 14:22:10")
         val card = ShareCardContent.forAchievement(game(earned), earned, locale)!!
-        val text = listOfNotNull(card.title, card.subtitle, card.description, card.stats, card.iconUrl).joinToString(" ")
+        val text =
+            listOfNotNull(
+                card.title,
+                card.subtitle,
+                card.description,
+                card.stats,
+                card.iconUrl,
+            ).joinToString(" ")
         assertFalse(text.contains("apikey", ignoreCase = true))
         assertFalse(text.contains("y="))
     }

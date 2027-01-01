@@ -1,6 +1,6 @@
 # RetroCompanion Privacy Policy
 
-_Last updated: 18 November 2026_
+_Last updated: 23 December 2026_
 
 RetroCompanion is a free Android app that shows your [RetroAchievements](https://retroachievements.org)
 progress. It is an unofficial, fan-made app and is not affiliated with, endorsed by, or sponsored by
@@ -28,7 +28,7 @@ to your Google account; your credentials and cached data are excluded from backu
 ## What the app sends over the network
 
 - **To RetroAchievements (`retroachievements.org`)**, over HTTPS: requests for your profile, recently
-  played games, achievements and progress. Each request includes your username and your Web API key,
+  played games, achievements and progress, and for the list of games on a system. Each request includes your username and your Web API key,
   which is how RetroAchievements knows whose data to return. If you turn on unlock notifications, the
   app makes one such request about every 15 minutes in the background.
 - **To RetroAchievements' image server (`media.retroachievements.org`):** requests for game icons,

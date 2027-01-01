@@ -7,31 +7,41 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UnlockDeduperTest {
-
     private val user = "sample_user"
     private val minute = 60_000L
     private val now = 1_800_000_000_000L
 
-    private fun unlock(id: Int, date: String, hardcore: Int = 0) =
-        RecentUnlock(date = date, achievementId = id, title = "Sample $id", hardcoreMode = hardcore)
+    private fun unlock(
+        id: Int,
+        date: String,
+        hardcore: Int = 0,
+    ) = RecentUnlock(date = date, achievementId = id, title = "Sample $id", hardcoreMode = hardcore)
 
     private fun state(
         lastRun: Long? = now - 15 * minute,
         highWater: String? = "2026-03-10 12:00:00",
         username: String = user,
-        vararg seen: SeenUnlock
+        vararg seen: SeenUnlock,
     ) = PollingState(username, lastRun, highWater, seen.toList())
 
     @Test
     fun `first run records the backlog but notifies nothing`() {
-        val result = UnlockDeduper.diff(
-            listOf(unlock(1, "2026-03-10 11:00:00"), unlock(2, "2026-03-10 11:30:00")),
-            PollingState(), user, now
-        )
+        val result =
+            UnlockDeduper.diff(
+                listOf(unlock(1, "2026-03-10 11:00:00"), unlock(2, "2026-03-10 11:30:00")),
+                PollingState(),
+                user,
+                now,
+            )
 
         assertTrue(result.wasBaseline)
         assertTrue(result.newUnlocks.isEmpty())
-        assertEquals(setOf(1, 2), result.state.seen.map { it.achievementId }.toSet())
+        assertEquals(
+            setOf(1, 2),
+            result.state.seen
+                .map { it.achievementId }
+                .toSet(),
+        )
         assertEquals("2026-03-10 11:30:00", result.state.highWaterDate)
         assertEquals(now, result.state.lastRunMillis)
         assertEquals(user, result.state.username)
@@ -40,19 +50,27 @@ class UnlockDeduperTest {
     @Test
     fun `later run notifies only unlocks it has not seen, oldest first`() {
         val previous = state(seen = arrayOf(SeenUnlock(1, "2026-03-10 11:00:00")))
-        val result = UnlockDeduper.diff(
-            listOf(
-                unlock(3, "2026-03-10 12:30:00"),
-                unlock(1, "2026-03-10 11:00:00"), // overlap with the previous window
-                unlock(2, "2026-03-10 12:10:00")
-            ),
-            previous, user, now
-        )
+        val result =
+            UnlockDeduper.diff(
+                listOf(
+                    unlock(3, "2026-03-10 12:30:00"),
+                    unlock(1, "2026-03-10 11:00:00"), // overlap with the previous window
+                    unlock(2, "2026-03-10 12:10:00"),
+                ),
+                previous,
+                user,
+                now,
+            )
 
         assertFalse(result.wasBaseline)
         assertEquals(listOf(2, 3), result.newUnlocks.map { it.achievementId })
         assertEquals("2026-03-10 12:30:00", result.state.highWaterDate)
-        assertEquals(setOf(1, 2, 3), result.state.seen.map { it.achievementId }.toSet())
+        assertEquals(
+            setOf(1, 2, 3),
+            result.state.seen
+                .map { it.achievementId }
+                .toSet(),
+        )
     }
 
     @Test
@@ -78,13 +96,16 @@ class UnlockDeduperTest {
 
     @Test
     fun `an achievement listed in both softcore and hardcore mode is notified once`() {
-        val result = UnlockDeduper.diff(
-            listOf(
-                unlock(7, "2026-03-10 12:40:00", hardcore = 1),
-                unlock(7, "2026-03-10 12:35:00", hardcore = 0)
-            ),
-            state(), user, now
-        )
+        val result =
+            UnlockDeduper.diff(
+                listOf(
+                    unlock(7, "2026-03-10 12:40:00", hardcore = 1),
+                    unlock(7, "2026-03-10 12:35:00", hardcore = 0),
+                ),
+                state(),
+                user,
+                now,
+            )
 
         assertEquals(1, result.newUnlocks.size)
         assertEquals("2026-03-10 12:35:00", result.newUnlocks.single().date)
@@ -92,10 +113,13 @@ class UnlockDeduperTest {
 
     @Test
     fun `an unknown unlock older than the high-water mark is a late sync and is not announced`() {
-        val result = UnlockDeduper.diff(
-            listOf(unlock(9, "2026-03-09 08:00:00")),
-            state(), user, now
-        )
+        val result =
+            UnlockDeduper.diff(
+                listOf(unlock(9, "2026-03-09 08:00:00")),
+                state(),
+                user,
+                now,
+            )
 
         assertTrue(result.newUnlocks.isEmpty())
         // ...but it is remembered so it can't surface later either.
@@ -104,14 +128,17 @@ class UnlockDeduperTest {
 
     @Test
     fun `unlocks with a missing date or id are ignored`() {
-        val result = UnlockDeduper.diff(
-            listOf(
-                RecentUnlock(date = null, achievementId = 1),
-                RecentUnlock(date = " ", achievementId = 2),
-                RecentUnlock(date = "2026-03-10 12:30:00", achievementId = 0)
-            ),
-            state(), user, now
-        )
+        val result =
+            UnlockDeduper.diff(
+                listOf(
+                    RecentUnlock(date = null, achievementId = 1),
+                    RecentUnlock(date = " ", achievementId = 2),
+                    RecentUnlock(date = "2026-03-10 12:30:00", achievementId = 0),
+                ),
+                state(),
+                user,
+                now,
+            )
 
         assertTrue(result.newUnlocks.isEmpty())
         assertTrue(result.state.seen.isEmpty())
@@ -139,13 +166,19 @@ class UnlockDeduperTest {
 
     @Test
     fun `remembered unlocks are capped to the newest ones`() {
-        val many = (1..UnlockDeduper.MAX_SEEN + 50).map {
-            unlock(it, "2026-03-10 12:%02d:%02d".format(it / 60 % 60, it % 60))
-        }
+        val many =
+            (1..UnlockDeduper.MAX_SEEN + 50).map {
+                unlock(it, "2026-03-10 12:%02d:%02d".format(it / 60 % 60, it % 60))
+            }
         val result = UnlockDeduper.diff(many, state(highWater = null), user, now)
 
         assertEquals(UnlockDeduper.MAX_SEEN, result.state.seen.size)
-        assertEquals(many.maxOf { it.date!! }, result.state.seen.first().date)
+        assertEquals(
+            many.maxOf { it.date!! },
+            result.state.seen
+                .first()
+                .date,
+        )
     }
 
     @Test

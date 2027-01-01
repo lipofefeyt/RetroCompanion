@@ -9,11 +9,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -63,7 +63,7 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     onNavigateToSettings: () -> Unit,
     onGameClick: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     RefreshCompletionHaptic(isRefreshing = uiState.isRefreshing)
@@ -74,31 +74,33 @@ fun HomeScreen(
                 title = {
                     Text(
                         text = "RetroCompanion",
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
                     )
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                ),
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
                 actions = {
                     IconButton(onClick = onNavigateToSettings) {
                         Icon(
                             imageVector = Icons.Default.Settings,
                             contentDescription = "Settings",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         )
                     }
-                }
+                },
             )
         },
-        modifier = modifier
+        modifier = modifier,
     ) { innerPadding ->
         Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            color = MaterialTheme.colorScheme.background
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            color = MaterialTheme.colorScheme.background,
         ) {
             when (uiState.credentialsStatus) {
                 CredentialsStatus.Resolving -> {
@@ -113,23 +115,23 @@ fun HomeScreen(
                     PullToRefreshBox(
                         isRefreshing = uiState.isRefreshing,
                         onRefresh = { viewModel.refresh() },
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
                     ) {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             userProfileSection(
                                 state = uiState.userProfile,
                                 defaultUsername = uiState.username,
                                 onRetry = { viewModel.retryUserProfile() },
-                                onGoToSettings = onNavigateToSettings
+                                onGoToSettings = onNavigateToSettings,
                             )
 
                             achievementOfTheWeekSection(
                                 state = uiState.achievementOfTheWeek,
-                                onGameClick = onGameClick
+                                onGameClick = onGameClick,
                             )
 
                             item {
@@ -138,7 +140,7 @@ fun HomeScreen(
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(vertical = 4.dp)
+                                    modifier = Modifier.padding(vertical = 4.dp),
                                 )
                             }
 
@@ -146,7 +148,7 @@ fun HomeScreen(
                                 state = uiState.recentlyPlayed,
                                 onRetry = { viewModel.retryRecentlyPlayed() },
                                 onGoToSettings = onNavigateToSettings,
-                                onGameClick = onGameClick
+                                onGameClick = onGameClick,
                             )
 
                             item {
@@ -159,13 +161,13 @@ fun HomeScreen(
                                         text = "Unlocked in Last 7 Days",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = MaterialTheme.colorScheme.primary,
                                     )
                                     Text(
                                         text = "Lookback range: 7 days (10,080 minutes)",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.outline,
-                                        modifier = Modifier.padding(bottom = 4.dp)
+                                        modifier = Modifier.padding(bottom = 4.dp),
                                     )
                                 }
                             }
@@ -176,7 +178,7 @@ fun HomeScreen(
                                 searchQuery = uiState.unlocksSearchQuery,
                                 onSearchQueryChanged = { viewModel.onUnlocksSearchQueryChanged(it) },
                                 onRetry = { viewModel.retryRecentUnlocks() },
-                                onGoToSettings = onNavigateToSettings
+                                onGoToSettings = onNavigateToSettings,
                             )
                         }
                     }
@@ -193,14 +195,14 @@ fun HomeScreen(
  */
 private fun LazyListScope.achievementOfTheWeekSection(
     state: SectionState<AchievementOfTheWeek>,
-    onGameClick: (Int) -> Unit
+    onGameClick: (Int) -> Unit,
 ) {
     val success = state as? SectionState.Success ?: return
     val achievement = success.data
     item(key = "achievement-of-the-week") {
         AchievementOfTheWeekCard(
             achievement = achievement,
-            onClick = { if (achievement.gameId > 0) onGameClick(achievement.gameId) }
+            onClick = { if (achievement.gameId > 0) onGameClick(achievement.gameId) },
         )
     }
 }
@@ -209,18 +211,19 @@ private fun LazyListScope.recentlyPlayedSection(
     state: SectionState<List<RecentlyPlayedGame>>,
     onRetry: () -> Unit,
     onGoToSettings: () -> Unit,
-    onGameClick: (Int) -> Unit
+    onGameClick: (Int) -> Unit,
 ) {
     when (state) {
         is SectionState.Loading -> item { SectionLoadingRow() }
-        is SectionState.Error -> item {
-            SectionErrorCard(
-                message = state.message,
-                showGoToSettings = state.isInvalidApiKey,
-                onRetry = onRetry,
-                onGoToSettings = onGoToSettings
-            )
-        }
+        is SectionState.Error ->
+            item {
+                SectionErrorCard(
+                    message = state.message,
+                    showGoToSettings = state.isInvalidApiKey,
+                    onRetry = onRetry,
+                    onGoToSettings = onGoToSettings,
+                )
+            }
 
         is SectionState.Success -> {
             if (state.isStale && state.cachedAtMillis != null) {
@@ -231,7 +234,7 @@ private fun LazyListScope.recentlyPlayedSection(
                     EmptySectionCard(
                         title = "No Recently Played Games",
                         subtitle = "Play a game on RetroAchievements to see your game progress here.",
-                        icon = "🎮"
+                        icon = "🎮",
                     )
                 }
             } else {
@@ -249,18 +252,19 @@ private fun LazyListScope.recentUnlocksSection(
     searchQuery: String,
     onSearchQueryChanged: (String) -> Unit,
     onRetry: () -> Unit,
-    onGoToSettings: () -> Unit
+    onGoToSettings: () -> Unit,
 ) {
     when (state) {
         is SectionState.Loading -> item { SectionLoadingRow() }
-        is SectionState.Error -> item {
-            SectionErrorCard(
-                message = state.message,
-                showGoToSettings = state.isInvalidApiKey,
-                onRetry = onRetry,
-                onGoToSettings = onGoToSettings
-            )
-        }
+        is SectionState.Error ->
+            item {
+                SectionErrorCard(
+                    message = state.message,
+                    showGoToSettings = state.isInvalidApiKey,
+                    onRetry = onRetry,
+                    onGoToSettings = onGoToSettings,
+                )
+            }
 
         is SectionState.Success -> {
             if (state.isStale && state.cachedAtMillis != null) {
@@ -278,14 +282,15 @@ private fun LazyListScope.recentUnlocksSection(
                                 IconButton(onClick = { onSearchQueryChanged("") }) {
                                     Icon(
                                         imageVector = Icons.Default.Clear,
-                                        contentDescription = "Clear search"
+                                        contentDescription = "Clear search",
                                     )
                                 }
                             }
                         },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 4.dp)
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 4.dp),
                     )
                 }
             }
@@ -293,12 +298,13 @@ private fun LazyListScope.recentUnlocksSection(
                 item {
                     EmptySectionCard(
                         title = if (searchQuery.isBlank()) "No Unlocks in the Last 7 Days" else "No Matches",
-                        subtitle = if (searchQuery.isBlank()) {
-                            "You haven't unlocked any achievements in the past 7 days. Time for a gaming session!"
-                        } else {
-                            "No unlocks match \"$searchQuery\"."
-                        },
-                        icon = if (searchQuery.isBlank()) "🏆" else "🔍"
+                        subtitle =
+                            if (searchQuery.isBlank()) {
+                                "You haven't unlocked any achievements in the past 7 days. Time for a gaming session!"
+                            } else {
+                                "No unlocks match \"$searchQuery\"."
+                            },
+                        icon = if (searchQuery.isBlank()) "🏆" else "🔍",
                     )
                 }
             } else {
@@ -314,105 +320,133 @@ private fun LazyListScope.userProfileSection(
     state: SectionState<UserProfileSummary>,
     defaultUsername: String,
     onRetry: () -> Unit,
-    onGoToSettings: () -> Unit
+    onGoToSettings: () -> Unit,
 ) {
     when (state) {
         is SectionState.Loading -> item { SectionLoadingRow() }
-        is SectionState.Error -> item {
-            SectionErrorCard(
-                message = state.message,
-                showGoToSettings = state.isInvalidApiKey,
-                onRetry = onRetry,
-                onGoToSettings = onGoToSettings
-            )
-        }
-        is SectionState.Success -> item {
-            val profile = state.data
-            val displayName = profile.user.ifBlank { defaultUsername.ifBlank { "Gamer" } }
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                ),
-                shape = MaterialTheme.shapes.large
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    if (state.isStale && state.cachedAtMillis != null) {
-                        StaleDataBanner(relativeTime = formatRelativeTime(state.cachedAtMillis))
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        NetworkImage(
-                            url = profile.avatarUrl,
-                            contentDescription = displayName,
-                            placeholderGlyph = "👤",
-                            modifier = Modifier.size(64.dp)
-                        )
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = displayName,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
+        is SectionState.Error ->
+            item {
+                SectionErrorCard(
+                    message = state.message,
+                    showGoToSettings = state.isInvalidApiKey,
+                    onRetry = onRetry,
+                    onGoToSettings = onGoToSettings,
+                )
+            }
+        is SectionState.Success ->
+            item {
+                val profile = state.data
+                val displayName = profile.user.ifBlank { defaultUsername.ifBlank { "Gamer" } }
+                Card(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp),
+                    colors =
+                        CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        ),
+                    shape = MaterialTheme.shapes.large,
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        if (state.isStale && state.cachedAtMillis != null) {
+                            StaleDataBanner(relativeTime = formatRelativeTime(state.cachedAtMillis))
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            NetworkImage(
+                                url = profile.avatarUrl,
+                                contentDescription = displayName,
+                                placeholderGlyph = "👤",
+                                modifier = Modifier.size(64.dp),
                             )
-                            if (!profile.motto.isNullOrBlank()) {
+                            Spacer(modifier = Modifier.width(16.dp))
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "\"${profile.motto}\"",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontStyle = FontStyle.Italic,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    text = displayName,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
                                 )
+                                if (!profile.motto.isNullOrBlank()) {
+                                    Text(
+                                        text = "\"${profile.motto}\"",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontStyle = FontStyle.Italic,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                profile.rank?.let { rank ->
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        shape = RoundedCornerShape(4.dp),
+                                        modifier = Modifier.padding(top = 4.dp),
+                                    ) {
+                                        Text(
+                                            text = "Rank #$rank",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                        )
+                                    }
+                                }
                             }
-                            profile.rank?.let { rank ->
-                                Surface(
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    shape = RoundedCornerShape(4.dp),
-                                    modifier = Modifier.padding(top = 4.dp)
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.surface,
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.weight(1f).padding(end = 6.dp),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(8.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
                                     Text(
-                                        text = "Rank #$rank",
-                                        style = MaterialTheme.typography.labelSmall,
+                                        text = "Points",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = "🏆 ${profile.totalPoints}",
+                                        style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
+                            Surface(
+                                color = MaterialTheme.colorScheme.surface,
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.weight(1f).padding(start = 6.dp),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(8.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    Text(
+                                        text = "RetroPoints",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = "🎯 ${profile.totalTruePoints}",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.secondary,
                                     )
                                 }
                             }
                         }
                     }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.surface,
-                            shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.weight(1f).padding(end = 6.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(text = "Points", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(text = "🏆 ${profile.totalPoints}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                            }
-                        }
-                        Surface(
-                            color = MaterialTheme.colorScheme.surface,
-                            shape = RoundedCornerShape(8.dp),
-                            modifier = Modifier.weight(1f).padding(start = 6.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(text = "RetroPoints", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(text = "🎯 ${profile.totalTruePoints}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
-                            }
-                        }
-                    }
                 }
             }
-        }
     }
 }

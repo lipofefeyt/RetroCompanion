@@ -14,9 +14,8 @@ import java.io.IOException
  * (only header values via `redactHeader`).
  */
 class RedactingLoggingInterceptor(
-    private val logger: (String) -> Unit = { Log.d(TAG, it) }
+    private val logger: (String) -> Unit = { Log.d(TAG, it) },
 ) : Interceptor {
-
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val redactedUrl = redact(request.url)
@@ -24,12 +23,13 @@ class RedactingLoggingInterceptor(
         val startNs = System.nanoTime()
         logger("--> ${request.method} $redactedUrl")
 
-        val response = try {
-            chain.proceed(request)
-        } catch (e: IOException) {
-            logger("<-- FAILED $redactedUrl (${e.javaClass.simpleName})")
-            throw e
-        }
+        val response =
+            try {
+                chain.proceed(request)
+            } catch (e: IOException) {
+                logger("<-- FAILED $redactedUrl (${e.javaClass.simpleName})")
+                throw e
+            }
 
         val tookMs = (System.nanoTime() - startNs) / 1_000_000
         logger("<-- ${response.code} $redactedUrl (${tookMs}ms)")

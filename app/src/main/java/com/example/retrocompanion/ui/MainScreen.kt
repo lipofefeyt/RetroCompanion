@@ -1,9 +1,9 @@
 package com.example.retrocompanion.ui
 
 import android.app.Application
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
@@ -18,8 +18,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -28,9 +28,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.retrocompanion.ui.common.CredentialsStatus
 import com.example.retrocompanion.ui.gamedetails.GameDetailsScreen
 import com.example.retrocompanion.ui.gamedetails.GameDetailsViewModel
-import com.example.retrocompanion.ui.common.CredentialsStatus
 import com.example.retrocompanion.ui.home.HomeScreen
 import com.example.retrocompanion.ui.home.HomeViewModel
 import com.example.retrocompanion.ui.library.GameLibraryScreen
@@ -44,15 +44,25 @@ import com.example.retrocompanion.ui.settings.SettingsViewModel
 import com.example.retrocompanion.ui.stats.StatsScreen
 import com.example.retrocompanion.ui.stats.StatsViewModel
 
-sealed class Screen(val route: String, val title: String) {
+sealed class Screen(
+    val route: String,
+    val title: String,
+) {
     data object Home : Screen("home", "Home")
+
     data object Search : Screen("search", "Search")
+
     data object Library : Screen("library", "Library")
+
     data object Stats : Screen("stats", "Stats")
+
     data object Profile : Screen("profile", "Profile")
+
     data object Settings : Screen("settings", "Settings")
+
     data object GameDetails : Screen("gameDetails/{gameId}", "Game Details") {
         const val ARG_GAME_ID = "gameId"
+
         fun createRoute(gameId: Int) = "gameDetails/$gameId"
     }
 }
@@ -66,7 +76,7 @@ fun MainScreen(
     statsViewModel: StatsViewModel,
     searchViewModel: SearchViewModel,
     pendingGameId: Int? = null,
-    onPendingGameHandled: () -> Unit = {}
+    onPendingGameHandled: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -104,14 +114,15 @@ fun MainScreen(
         }
     }
 
-    val items = listOf(
-        Screen.Home,
-        Screen.Search,
-        Screen.Library,
-        Screen.Stats,
-        Screen.Profile,
-        Screen.Settings
-    )
+    val items =
+        listOf(
+            Screen.Home,
+            Screen.Search,
+            Screen.Library,
+            Screen.Stats,
+            Screen.Profile,
+            Screen.Settings,
+        )
 
     Scaffold(
         bottomBar = {
@@ -132,15 +143,16 @@ fun MainScreen(
                         },
                         icon = {
                             Text(
-                                text = when (screen) {
-                                    Screen.Home -> "🏠"
-                                    Screen.Search -> "🔎"
-                                    Screen.Library -> "📚"
-                                    Screen.Stats -> "📊"
-                                    Screen.Profile -> "👤"
-                                    else -> "⚙️"
-                                },
-                                fontSize = 20.sp
+                                text =
+                                    when (screen) {
+                                        Screen.Home -> "🏠"
+                                        Screen.Search -> "🔎"
+                                        Screen.Library -> "📚"
+                                        Screen.Stats -> "📊"
+                                        Screen.Profile -> "👤"
+                                        else -> "⚙️"
+                                    },
+                                fontSize = 20.sp,
                             )
                         },
                         // Six tabs share the bar, so keep each label small and on one line.
@@ -149,26 +161,27 @@ fun MainScreen(
                                 text = screen.title,
                                 fontSize = 10.sp,
                                 maxLines = 1,
-                                softWrap = false
+                                softWrap = false,
                             )
-                        }
+                        },
                     )
                 }
             }
-        }
+        },
     ) { innerPadding ->
         NavHost(
             navController = navController,
             startDestination = Screen.Home.route,
             // Each screen has its own Scaffold and top bar. Marking this padding as consumed stops
             // them adding the system bar insets a second time.
-            modifier = Modifier
-                .padding(innerPadding)
-                .consumeWindowInsets(innerPadding),
+            modifier =
+                Modifier
+                    .padding(innerPadding)
+                    .consumeWindowInsets(innerPadding),
             enterTransition = { fadeIn(tween(200)) },
             exitTransition = { fadeOut(tween(200)) },
             popEnterTransition = { fadeIn(tween(200)) },
-            popExitTransition = { fadeOut(tween(200)) }
+            popExitTransition = { fadeOut(tween(200)) },
         ) {
             composable(Screen.Home.route) {
                 HomeScreen(
@@ -184,7 +197,7 @@ fun MainScreen(
                     },
                     onGameClick = { gameId ->
                         navController.navigate(Screen.GameDetails.createRoute(gameId))
-                    }
+                    },
                 )
             }
             composable(Screen.Search.route) {
@@ -201,7 +214,7 @@ fun MainScreen(
                     },
                     onGameClick = { gameId ->
                         navController.navigate(Screen.GameDetails.createRoute(gameId))
-                    }
+                    },
                 )
             }
             composable(Screen.Library.route) {
@@ -218,7 +231,7 @@ fun MainScreen(
                     },
                     onGameClick = { gameId ->
                         navController.navigate(Screen.GameDetails.createRoute(gameId))
-                    }
+                    },
                 )
             }
             composable(Screen.Stats.route) {
@@ -235,7 +248,7 @@ fun MainScreen(
                             launchSingleTop = true
                             restoreState = true
                         }
-                    }
+                    },
                 )
             }
             composable(Screen.Profile.route) {
@@ -249,24 +262,25 @@ fun MainScreen(
                             launchSingleTop = true
                             restoreState = true
                         }
-                    }
+                    },
                 )
             }
             composable(Screen.Settings.route) {
                 SettingsScreen(
-                    viewModel = settingsViewModel
+                    viewModel = settingsViewModel,
                 )
             }
             composable(
                 route = Screen.GameDetails.route,
-                arguments = listOf(navArgument(Screen.GameDetails.ARG_GAME_ID) { type = NavType.IntType })
+                arguments = listOf(navArgument(Screen.GameDetails.ARG_GAME_ID) { type = NavType.IntType }),
             ) { backStackEntry ->
                 val gameId = backStackEntry.arguments?.getInt(Screen.GameDetails.ARG_GAME_ID) ?: 0
                 val application = LocalContext.current.applicationContext as Application
-                val gameDetailsViewModel: GameDetailsViewModel = viewModel(
-                    key = "gameDetails-$gameId",
-                    factory = GameDetailsViewModel.factory(application, gameId)
-                )
+                val gameDetailsViewModel: GameDetailsViewModel =
+                    viewModel(
+                        key = "gameDetails-$gameId",
+                        factory = GameDetailsViewModel.factory(application, gameId),
+                    )
                 GameDetailsScreen(
                     viewModel = gameDetailsViewModel,
                     onNavigateBack = { navController.popBackStack() },
@@ -277,7 +291,7 @@ fun MainScreen(
                             }
                             launchSingleTop = true
                         }
-                    }
+                    },
                 )
             }
         }

@@ -5,7 +5,7 @@ import com.example.retrocompanion.data.model.GameProgressSummary
 data class ConsoleStats(
     val consoleName: String,
     val gameCount: Int,
-    val avgCompletionPercent: Int
+    val avgCompletionPercent: Int,
 )
 
 data class LibraryStats(
@@ -17,7 +17,7 @@ data class LibraryStats(
     val masteredGamesCount: Int,
     val nearCompleteGamesCount: Int,
     val byConsole: List<ConsoleStats>,
-    val closestToMastery: List<GameProgressSummary> = emptyList()
+    val closestToMastery: List<GameProgressSummary> = emptyList(),
 ) {
     companion object {
         /** How many games the "Closest to Mastery" list shows. */
@@ -30,15 +30,15 @@ data class LibraryStats(
          */
         fun closestToMastery(
             games: List<GameProgressSummary>,
-            limit: Int = CLOSEST_TO_MASTERY_LIMIT
-        ): List<GameProgressSummary> = games
-            .filter { it.maxPossible > 0 && it.numAwarded > 0 && it.numAwarded < it.maxPossible }
-            .sortedWith(
-                compareByDescending<GameProgressSummary> { it.numAwarded.toDouble() / it.maxPossible }
-                    .thenBy { it.maxPossible - it.numAwarded }
-                    .thenBy { it.title.lowercase() }
-            )
-            .take(limit)
+            limit: Int = CLOSEST_TO_MASTERY_LIMIT,
+        ): List<GameProgressSummary> =
+            games
+                .filter { it.maxPossible > 0 && it.numAwarded > 0 && it.numAwarded < it.maxPossible }
+                .sortedWith(
+                    compareByDescending<GameProgressSummary> { it.numAwarded.toDouble() / it.maxPossible }
+                        .thenBy { it.maxPossible - it.numAwarded }
+                        .thenBy { it.title.lowercase() },
+                ).take(limit)
 
         /** Pure aggregation over the full library, so it's testable without a ViewModel. */
         fun from(games: List<GameProgressSummary>): LibraryStats {
@@ -48,16 +48,16 @@ data class LibraryStats(
             val mastered = games.count { it.maxPossible > 0 && it.numAwarded == it.maxPossible }
             val nearComplete = games.count { it.progressPercentage in 90..99 }
 
-            val byConsole = games
-                .groupBy { it.consoleName?.takeIf { name -> name.isNotBlank() } ?: "Unknown" }
-                .map { (consoleName, consoleGames) ->
-                    ConsoleStats(
-                        consoleName = consoleName,
-                        gameCount = consoleGames.size,
-                        avgCompletionPercent = consoleGames.map { it.progressPercentage }.average().toInt()
-                    )
-                }
-                .sortedByDescending { it.gameCount }
+            val byConsole =
+                games
+                    .groupBy { it.consoleName?.takeIf { name -> name.isNotBlank() } ?: "Unknown" }
+                    .map { (consoleName, consoleGames) ->
+                        ConsoleStats(
+                            consoleName = consoleName,
+                            gameCount = consoleGames.size,
+                            avgCompletionPercent = consoleGames.map { it.progressPercentage }.average().toInt(),
+                        )
+                    }.sortedByDescending { it.gameCount }
 
             return LibraryStats(
                 totalGames = games.size,
@@ -68,7 +68,7 @@ data class LibraryStats(
                 masteredGamesCount = mastered,
                 nearCompleteGamesCount = nearComplete,
                 byConsole = byConsole,
-                closestToMastery = closestToMastery(games)
+                closestToMastery = closestToMastery(games),
             )
         }
     }

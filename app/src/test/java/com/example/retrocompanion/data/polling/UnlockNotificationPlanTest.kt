@@ -8,20 +8,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UnlockNotificationPlanTest {
-
     private fun unlock(
         id: Int,
         title: String = "Sample $id",
         game: String? = "Sample Game",
         points: Int = 10,
-        gameId: Int? = 100
+        gameId: Int? = 100,
     ) = RecentUnlock(
         achievementId = id,
         title = title,
         gameTitle = game,
         points = points,
         gameId = gameId,
-        date = "2026-03-10 12:00:00"
+        date = "2026-03-10 12:00:00",
     )
 
     @Test
@@ -42,7 +41,11 @@ class UnlockNotificationPlanTest {
     @Test
     fun `missing details are left out rather than shown as blanks`() {
         val noGame = UnlockNotificationPlan.from(listOf(unlock(1, game = null, points = 5))).single()
-        val bare = UnlockNotificationPlan.from(listOf(unlock(2, title = "", game = " ", points = 0, gameId = null))).single()
+        val bare =
+            UnlockNotificationPlan
+                .from(
+                    listOf(unlock(2, title = "", game = " ", points = 0, gameId = null)),
+                ).single()
 
         assertEquals("5 pts", noGame.text)
         assertEquals("Achievement unlocked", bare.title)
@@ -82,9 +85,11 @@ class UnlockNotificationPlanTest {
 
     @Test
     fun `an individual notification carries the description and badge, a summary does not`() {
-        val single = UnlockNotificationPlan.from(
-            listOf(unlock(1).copy(description = "Do the thing", badgeName = "00123"))
-        ).single()
+        val single =
+            UnlockNotificationPlan
+                .from(
+                    listOf(unlock(1).copy(description = "Do the thing", badgeName = "00123")),
+                ).single()
         assertEquals("Do the thing", single.description)
         assertEquals("https://media.retroachievements.org/Badge/00123.png", single.iconUrl)
 
@@ -92,9 +97,15 @@ class UnlockNotificationPlanTest {
         assertNull(blank.description)
         assertNull(blank.iconUrl)
 
-        val summary = UnlockNotificationPlan.from(
-            (1..UnlockNotificationPlan.MAX_INDIVIDUAL + 1).map { unlock(it).copy(description = "x", badgeName = "1") }
-        ).single()
+        val summary =
+            UnlockNotificationPlan
+                .from(
+                    (1..UnlockNotificationPlan.MAX_INDIVIDUAL + 1).map {
+                        unlock(
+                            it,
+                        ).copy(description = "x", badgeName = "1")
+                    },
+                ).single()
         assertNull(summary.description)
         assertNull(summary.iconUrl)
     }

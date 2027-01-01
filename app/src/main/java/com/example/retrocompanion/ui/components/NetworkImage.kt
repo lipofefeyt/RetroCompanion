@@ -27,17 +27,18 @@ fun NetworkImage(
     contentDescription: String?,
     placeholderGlyph: String,
     modifier: Modifier = Modifier,
-    contentScale: ContentScale = ContentScale.Crop
+    contentScale: ContentScale = ContentScale.Crop,
 ) {
     var loadFailed by remember(url) { mutableStateOf(false) }
     val shape = RoundedCornerShape(8.dp)
 
     if (url.isBlank() || loadFailed) {
         Box(
-            modifier = modifier
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center
+            modifier =
+                modifier
+                    .clip(shape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center,
         ) {
             Text(text = placeholderGlyph, style = MaterialTheme.typography.titleLarge)
         }
@@ -47,7 +48,7 @@ fun NetworkImage(
             contentDescription = contentDescription,
             contentScale = contentScale,
             modifier = modifier.clip(shape),
-            onError = { loadFailed = true }
+            onError = { loadFailed = true },
         )
     }
 }

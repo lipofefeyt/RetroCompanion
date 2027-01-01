@@ -6,10 +6,17 @@ import java.util.Locale
 import java.util.TimeZone
 
 /** One day in the heatmap; [level] is 0 (no unlocks) to 4 (busiest). */
-data class HeatmapDay(val epochDay: Long, val count: Int, val level: Int)
+data class HeatmapDay(
+    val epochDay: Long,
+    val count: Int,
+    val level: Int,
+)
 
 /** One heatmap column: Monday..Sunday, with null for days before the window or after today. */
-data class HeatmapWeek(val startEpochDay: Long, val days: List<HeatmapDay?>) {
+data class HeatmapWeek(
+    val startEpochDay: Long,
+    val days: List<HeatmapDay?>,
+) {
     val totalUnlocks: Int get() = days.sumOf { it?.count ?: 0 }
     val activeDays: Int get() = days.count { (it?.count ?: 0) > 0 }
 }
@@ -28,34 +35,39 @@ data class UnlockActivity(
     val activeDays: Int,
     val currentStreak: Int,
     val longestStreak: Int,
-    val weeks: List<HeatmapWeek>
+    val weeks: List<HeatmapWeek>,
 ) {
     companion object {
         const val DEFAULT_WINDOW_DAYS = 182
         private const val MILLIS_PER_DAY = 86_400_000L
 
         /** Days since 1970-01-01 of the local calendar day containing [millis] in [timeZone]. */
-        fun localEpochDay(millis: Long, timeZone: TimeZone): Long =
-            Math.floorDiv(millis + timeZone.getOffset(millis), MILLIS_PER_DAY)
+        fun localEpochDay(
+            millis: Long,
+            timeZone: TimeZone,
+        ): Long = Math.floorDiv(millis + timeZone.getOffset(millis), MILLIS_PER_DAY)
 
         /** Monday = 0 .. Sunday = 6 (1970-01-01, epoch day 0, was a Thursday). */
         fun dayOfWeekIndex(epochDay: Long): Int = Math.floorMod(epochDay + 3, 7L).toInt()
 
         /** Parses the API's "yyyy-MM-dd HH:mm:ss" (UTC) into epoch millis, or null if malformed. */
-        fun parseUnlockMillis(date: String): Long? = try {
-            SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply {
-                timeZone = TimeZone.getTimeZone("UTC")
-                isLenient = false
-            }.parse(date.trim())?.time
-        } catch (_: Exception) {
-            null
-        }
+        fun parseUnlockMillis(date: String): Long? =
+            try {
+                SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
+                    .apply {
+                        timeZone = TimeZone.getTimeZone("UTC")
+                        isLenient = false
+                    }.parse(date.trim())
+                    ?.time
+            } catch (_: Exception) {
+                null
+            }
 
         fun from(
             stamps: List<UnlockStamp>,
             nowMillis: Long,
             timeZone: TimeZone,
-            windowDays: Int = DEFAULT_WINDOW_DAYS
+            windowDays: Int = DEFAULT_WINDOW_DAYS,
         ): UnlockActivity {
             val today = localEpochDay(nowMillis, timeZone)
             val start = today - windowDays + 1
@@ -76,6 +88,7 @@ data class UnlockActivity(
             }
 
             val maxCount = countsByDay.values.maxOrNull() ?: 0
+
             fun levelFor(count: Int): Int =
                 if (count <= 0 || maxCount <= 0) 0 else ((count * 4 + maxCount - 1) / maxCount).coerceIn(1, 4)
 
@@ -85,12 +98,15 @@ data class UnlockActivity(
                 activeDays = countsByDay.size,
                 currentStreak = currentStreak(countsByDay.keys, today),
                 longestStreak = longestStreak(countsByDay.keys),
-                weeks = buildWeeks(countsByDay, start, today, ::levelFor)
+                weeks = buildWeeks(countsByDay, start, today, ::levelFor),
             )
         }
 
         /** Consecutive active days ending today, or ending yesterday if today has none yet. */
-        private fun currentStreak(activeDays: Set<Long>, today: Long): Int {
+        private fun currentStreak(
+            activeDays: Set<Long>,
+            today: Long,
+        ): Int {
             var day = if (today in activeDays) today else today - 1
             var streak = 0
             while (day in activeDays) {
@@ -116,20 +132,21 @@ data class UnlockActivity(
             countsByDay: Map<Long, Int>,
             start: Long,
             today: Long,
-            levelFor: (Int) -> Int
+            levelFor: (Int) -> Int,
         ): List<HeatmapWeek> {
             val weeks = ArrayList<HeatmapWeek>()
             var weekStart = start - dayOfWeekIndex(start)
             while (weekStart <= today) {
-                val days = (0 until 7).map { offset ->
-                    val day = weekStart + offset
-                    if (day < start || day > today) {
-                        null
-                    } else {
-                        val count = countsByDay[day] ?: 0
-                        HeatmapDay(day, count, levelFor(count))
+                val days =
+                    (0 until 7).map { offset ->
+                        val day = weekStart + offset
+                        if (day < start || day > today) {
+                            null
+                        } else {
+                            val count = countsByDay[day] ?: 0
+                            HeatmapDay(day, count, levelFor(count))
+                        }
                     }
-                }
                 weeks += HeatmapWeek(weekStart, days)
                 weekStart += 7
             }
@@ -155,17 +172,23 @@ object UnlockChunks {
 
     private const val SECONDS_PER_DAY = 86_400L
 
-    data class Chunk(val index: Long, val fromEpochSeconds: Long, val toEpochSeconds: Long) {
+    data class Chunk(
+        val index: Long,
+        val fromEpochSeconds: Long,
+        val toEpochSeconds: Long,
+    ) {
         /** True once the chunk ended long enough ago that its contents won't change. */
-        fun isSettled(nowMillis: Long): Boolean =
-            toEpochSeconds < nowMillis / 1000 - SETTLE_DAYS * SECONDS_PER_DAY
+        fun isSettled(nowMillis: Long): Boolean = toEpochSeconds < nowMillis / 1000 - SETTLE_DAYS * SECONDS_PER_DAY
     }
 
     /**
      * Chunks covering the last [windowDays] days, oldest first. Padded by a day on the old side
      * so local-time day boundaries (up to +/-14h from UTC) are always covered.
      */
-    fun forWindow(nowMillis: Long, windowDays: Int): List<Chunk> {
+    fun forWindow(
+        nowMillis: Long,
+        windowDays: Int,
+    ): List<Chunk> {
         val nowSeconds = nowMillis / 1000
         val today = Math.floorDiv(nowSeconds, SECONDS_PER_DAY)
         val firstIndex = Math.floorDiv(today - windowDays - 1, CHUNK_DAYS)
