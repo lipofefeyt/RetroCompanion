@@ -13,7 +13,7 @@ The bottom navigation has six tabs; Game Details is reached from them.
 - **Library** (`ui/library`) — the user's full game library with completion progress, hardcore
   unlock counts, client-side title search, and favorites pinned to the top. A **Wishlist** filter
   chip switches to the local wishlist (including games never played) and offers a one-way import of
-  the site's Want to Play list. An **Unplayed** chip instead lists the chosen systems' games with
+  the site's Want to Play list. An **Unplayed** chip instead lists the chosen systems' (`GameSystem`) games with
   no achievement earned (`unplayedGames`, run off the main thread), optionally narrowed to a series
   (`SERIES_PRESETS`: title keywords plus extra game IDs). Supports pull-to-refresh and stale-data indicators; tapping a game
   opens Game Details.
@@ -54,7 +54,8 @@ notifications) and opens that game's details, whether the app was closed or alre
 - `data.repository` — `RetroAchievementsRepository`: calls the API, maps failures to
   `RetroApiException` subtypes, and shares identical in-flight requests (see *Rate limiting*).
   `GameListStore` serves game lists from `GameListCache` for 7 days, then returns them as stale
-  while it refreshes them, one system at a time.
+  while it refreshes them, one system at a time. It waits out a brief rate limit, and
+  stops at a lasting one or a rejected key.
 - `data.polling` — background unlock polling: `UnlockPoller` (one poll), `UnlockDeduper` (pure
   dedup logic) with its `PollingStateStore`, `UnlockPollWorker`/`UnlockPollingScheduler`
   (WorkManager), and `AndroidUnlockNotifier` with `UnlockNotificationPlan` (what to show).

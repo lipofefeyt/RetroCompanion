@@ -5,6 +5,7 @@ import com.example.retrocompanion.data.model.GameListEntry
 import com.example.retrocompanion.data.model.UserCredentials
 import com.example.retrocompanion.data.remote.RetroApiException
 import com.example.retrocompanion.testutil.FakeRetroAchievementsApi
+import com.example.retrocompanion.testutil.httpException
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.CompletableDeferred
@@ -126,6 +127,45 @@ class GameListStoreTest {
 
             assertNull(only.games)
             assertTrue(only.error is RetroApiException.NoNetwork)
+        }
+
+    @Test
+    fun `a brief rate limit is waited out`() =
+        runTest {
+            val requested = mutableListOf<Int>()
+            api.gameListResult = { consoleId ->
+                requested += consoleId
+                if (requested.size == 2) throw httpException(429)
+                listOf(new.copy(consoleId = consoleId))
+            }
+
+            val lists = store(cache()).gameLists(credentials, listOf(4, 5, 6)).toList()
+
+            assertEquals(listOf(4, 5, 5, 6), requested)
+            assertEquals(listOf(4, 5, 6), lists.map { it.consoleId })
+            assertTrue(lists.all { it.error == null })
+        }
+
+    @Test
+    fun `a lasting rate limit stops the remaining requests but keeps saved lists`() =
+        runTest {
+            val cache = cache()
+            cache.save(old)
+            time += GameListStore.MAX_AGE_MILLIS
+            val requested = mutableListOf<Int>()
+            api.gameListResult = { consoleId ->
+                requested += consoleId
+                throw httpException(429)
+            }
+
+            val lists = store(cache).gameLists(credentials, listOf(4, 5, 6)).toList()
+
+            assertEquals(setOf(4), requested.toSet())
+            val latest = lists.associateBy { it.consoleId }
+            assertEquals(setOf(4, 5, 6), latest.keys)
+            assertTrue(latest.values.all { it.error is RetroApiException.RateLimited })
+            assertEquals(listOf(old), latest.getValue(5).games)
+            assertNull(latest.getValue(6).games)
         }
 
     @Test

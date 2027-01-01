@@ -45,7 +45,7 @@ data class GameLibraryUiState(
     /** Computed by the ViewModel; null until there is something to compute it from. */
     val unplayed: List<UnplayedGame>? = null,
 ) {
-    private val selectedSystems: List<GameSystem>
+    val selectedSystems: List<GameSystem>
         get() = GameSystem.entries.filter { selectedSystemIds?.contains(it.id) == true }
 
     /** Null for all series, including when the saved one no longer exists. */

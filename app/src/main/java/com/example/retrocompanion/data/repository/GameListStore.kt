@@ -4,7 +4,9 @@ import com.example.retrocompanion.data.local.Cached
 import com.example.retrocompanion.data.local.GameListCache
 import com.example.retrocompanion.data.model.GameListEntry
 import com.example.retrocompanion.data.model.UserCredentials
+import com.example.retrocompanion.data.remote.RetroApiException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.sync.Mutex
@@ -34,22 +36,46 @@ class GameListStore(
      * Emits every saved list straight away, then requests the missing and stale ones one at a
      * time, emitting each result. A system can therefore be emitted twice (stale, then updated);
      * one with nothing saved is emitted only once its request finishes.
+     *
+     * A rate-limited request is retried after a pause. If the limit persists, or the key is rejected,
+     * every other request would fail too, so the remaining systems get the same error without being
+     * requested.
      */
     fun gameLists(
         credentials: UserCredentials,
         consoleIds: Collection<Int>,
     ): Flow<SystemGameList> =
         flow {
-            val toFetch = mutableListOf<Int>()
+            val toFetch = mutableListOf<SystemGameList>()
             for (consoleId in consoleIds.distinct()) {
-                val saved = cache.read(consoleId)
-                if (saved != null) emit(saved.toSystemGameList(consoleId))
-                if (saved == null || isStale(saved)) toFetch += consoleId
+                val saved = cache.read(consoleId)?.toSystemGameList(consoleId)
+                if (saved != null) emit(saved)
+                if (saved == null || saved.isStale) {
+                    toFetch += saved ?: SystemGameList(consoleId, games = null, fetchedAtMillis = null)
+                }
             }
-            for (consoleId in toFetch) {
-                emit(fetchLock.withLock { fetch(credentials, consoleId) })
+            var blockedBy: Throwable? = null
+            for (known in toFetch) {
+                val result =
+                    blockedBy?.let { known.copy(error = it) }
+                        ?: fetchWithRetry(credentials, known.consoleId)
+                emit(result)
+                blockedBy = result.error?.takeIf { it.blocksAllRequests }
             }
         }
+
+    private suspend fun fetchWithRetry(
+        credentials: UserCredentials,
+        consoleId: Int,
+    ): SystemGameList {
+        var attempt = 0
+        while (true) {
+            val result = fetchLock.withLock { fetch(credentials, consoleId) }
+            if (result.error !is RetroApiException.RateLimited || attempt >= MAX_RATE_LIMIT_RETRIES) return result
+            attempt++
+            delay(RATE_LIMIT_BACKOFF_MILLIS * attempt)
+        }
+    }
 
     private suspend fun fetch(
         credentials: UserCredentials,
@@ -77,6 +103,9 @@ class GameListStore(
         }
     }
 
+    private val Throwable.blocksAllRequests
+        get() = this is RetroApiException.RateLimited || this is RetroApiException.InvalidApiKey
+
     /** A timestamp in the future (the clock was changed) counts as stale too. */
     private fun isStale(saved: Cached<*>) = now() - saved.timestampMillis !in 0 until MAX_AGE_MILLIS
 
@@ -85,6 +114,9 @@ class GameListStore(
 
     companion object {
         val MAX_AGE_MILLIS = TimeUnit.DAYS.toMillis(7)
+
+        private const val RATE_LIMIT_BACKOFF_MILLIS = 3_000L
+        private const val MAX_RATE_LIMIT_RETRIES = 3
 
         /** One game list request at a time, across all instances. */
         private val fetchLock = Mutex()

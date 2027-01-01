@@ -146,7 +146,7 @@ fun GameLibraryScreen(
                         if (uiState.showUnplayedOnly) {
                             UnplayedOptions(
                                 uiState = uiState,
-                                onToggleSystem = { viewModel.toggleSystem(it) },
+                                onSystemsSelected = { viewModel.onSystemsSelected(it) },
                                 onShowSubsetsChanged = { viewModel.onShowSubsetsChanged(it) },
                                 onSeriesSelected = { viewModel.onSeriesSelected(it) },
                             )

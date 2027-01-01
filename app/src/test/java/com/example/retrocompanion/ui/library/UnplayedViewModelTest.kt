@@ -113,15 +113,25 @@ class UnplayedViewModelTest {
         runTest(mainDispatcherRule.dispatcher) {
             val viewModel = viewModel()
             advanceUntilIdle()
-            listOf(4, 5, 6).forEach {
-                viewModel.toggleSystem(it)
-                advanceUntilIdle()
-            }
+            viewModel.onSystemsSelected(emptySet())
 
             viewModel.onUnplayedFilterChanged(true)
             advanceUntilIdle()
 
             assertTrue(requested.isEmpty())
+        }
+
+    @Test
+    fun `a system outside the default ones can be chosen`() =
+        runTest(mainDispatcherRule.dispatcher) {
+            val viewModel = viewModel()
+            viewModel.onSystemsSelected(setOf(GameSystem.NES.id, GameSystem.GAME_BOY_COLOR.id))
+
+            viewModel.onUnplayedFilterChanged(true)
+            advanceUntilIdle()
+
+            assertEquals(listOf(7, 6).toSet(), requested.toSet())
+            assertEquals(listOf(6, 7), viewModel.unplayedIds)
         }
 
     @Test
@@ -166,7 +176,7 @@ class UnplayedViewModelTest {
             assertEquals(emptyList<Int>(), viewModel.unplayedIds)
             assertTrue(viewModel.uiState.value.seriesHasGames)
 
-            viewModel.toggleSystem(4)
+            viewModel.onSystemsSelected(setOf(5, 6))
             advanceUntilIdle()
             assertEquals(false, viewModel.uiState.value.seriesHasGames)
 

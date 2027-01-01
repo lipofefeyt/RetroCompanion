@@ -87,6 +87,8 @@ requirements; see the linked issues for full acceptance criteria.
   filter for games with no achievement earned on the chosen systems, with accent-insensitive search.
 - **Series filter** ([#52](https://github.com/lipofefeyt/RetroCompanion/issues/52)) — Narrows the
   Unplayed list to a preset series (Pokémon), defined in the app by keywords and game IDs.
+- **More systems** ([#55](https://github.com/lipofefeyt/RetroCompanion/issues/55)) — About 40 systems
+  in the Unplayed view, picked from a checklist grouped by maker. The Game Boy family is the default.
 
 ## Streaks & milestones
 

@@ -5,16 +5,6 @@ import com.example.retrocompanion.data.model.GameProgressSummary
 import com.example.retrocompanion.data.model.WishlistEntry
 import com.example.retrocompanion.ui.common.titleMatches
 
-/** The systems the Unplayed view offers, with their RetroAchievements IDs. */
-enum class GameSystem(
-    val id: Int,
-    val label: String,
-) {
-    GAME_BOY(4, "Game Boy"),
-    GAME_BOY_COLOR(6, "Game Boy Color"),
-    GAME_BOY_ADVANCE(5, "Game Boy Advance"),
-}
-
 /** A game the user hasn't started, ready to show. */
 data class UnplayedGame(
     val entry: GameListEntry,

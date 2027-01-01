@@ -182,10 +182,8 @@ class GameLibraryViewModel
             }
         }
 
-        fun toggleSystem(systemId: Int) {
-            val current = _uiState.value.selectedSystemIds ?: return
-            val next = if (systemId in current) current - systemId else current + systemId
-            viewModelScope.launch { userPreferencesRepository.setUnplayedSystemIds(next) }
+        fun onSystemsSelected(systemIds: Set<Int>) {
+            viewModelScope.launch { userPreferencesRepository.setUnplayedSystemIds(systemIds) }
         }
 
         /** @param seriesId null for all series. */

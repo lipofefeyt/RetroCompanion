@@ -3,6 +3,17 @@
 All notable changes to RetroCompanion. The full release notes, with download links, are on the
 [GitHub releases page](https://github.com/lipofefeyt/RetroCompanion/releases).
 
+## Unreleased
+
+### Added
+- About 40 systems in the Unplayed filter, including NES, SNES, Mega Drive, PlayStation and Arcade.
+  Choose them from a checklist.
+
+### Changed
+- When RetroAchievements limits requests, the app waits and retries game lists by itself, and stops
+  asking if the limit lasts.
+- Updated the libraries the app is built with.
+
 ## 1.1.0
 
 ### Added

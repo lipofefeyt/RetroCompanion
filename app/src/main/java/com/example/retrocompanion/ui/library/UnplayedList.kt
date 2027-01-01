@@ -24,6 +24,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -44,10 +48,21 @@ import com.example.retrocompanion.ui.components.formatRelativeTime
 @Composable
 fun UnplayedOptions(
     uiState: GameLibraryUiState,
-    onToggleSystem: (Int) -> Unit,
+    onSystemsSelected: (Set<Int>) -> Unit,
     onShowSubsetsChanged: (Boolean) -> Unit,
     onSeriesSelected: (String?) -> Unit,
 ) {
+    var showSystemPicker by rememberSaveable { mutableStateOf(false) }
+    val selectedIds = uiState.selectedSystemIds
+    if (showSystemPicker && selectedIds != null) {
+        SystemPicker(
+            selectedIds = selectedIds,
+            onDone = {
+                showSystemPicker = false
+                onSystemsSelected(it)
+            },
+        )
+    }
     Row(
         modifier =
             Modifier
@@ -55,13 +70,20 @@ fun UnplayedOptions(
                 .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        GameSystem.entries.forEach { system ->
-            FilterChip(
-                selected = uiState.selectedSystemIds?.contains(system.id) == true,
-                onClick = { onToggleSystem(system.id) },
-                label = { Text(system.label) },
-            )
-        }
+        val systems = uiState.selectedSystems
+        FilterChip(
+            selected = systems.isNotEmpty(),
+            onClick = { showSystemPicker = true },
+            label = {
+                val text =
+                    when (systems.size) {
+                        0 -> "Choose systems"
+                        1 -> systems.single().label
+                        else -> "${systems.size} systems"
+                    }
+                Text("$text ▾")
+            },
+        )
         FilterChip(
             selected = uiState.showSubsets,
             onClick = { onShowSubsetsChanged(!uiState.showSubsets) },
@@ -139,7 +161,7 @@ fun UnplayedList(
                 if (failed.isNotEmpty()) {
                     item {
                         SectionErrorCard(
-                            message = "Couldn't load ${failed.keys.joinToString { it.label }}.",
+                            message = failureMessage(failed),
                             showGoToSettings = failed.values.any { it is RetroApiException.InvalidApiKey },
                             onRetry = onRetryLists,
                             onGoToSettings = onGoToSettings,
@@ -151,7 +173,7 @@ fun UnplayedList(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             SectionLoadingRow()
                             Text(
-                                text = "Loading ${pending.joinToString { it.label }}…",
+                                text = "Loading ${pending.summary()}…",
                                 style = MaterialTheme.typography.bodySmall,
                             )
                         }
@@ -181,6 +203,16 @@ fun UnplayedList(
             }
         }
     }
+}
+
+private fun failureMessage(failed: Map<GameSystem, Throwable>): String {
+    val reason =
+        if (failed.values.any { it is RetroApiException.RateLimited }) {
+            " RetroAchievements is limiting requests, so wait a moment before retrying."
+        } else {
+            ""
+        }
+    return "Couldn't load ${failed.keys.summary()}.$reason"
 }
 
 @Composable
