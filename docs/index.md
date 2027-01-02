@@ -12,6 +12,8 @@ notifications.
   <img src="images/game-details.png" width="240" alt="Game details: unlocked achievements sorted by date, with rarity and share buttons">
   <img src="images/stats.png" width="240" alt="Stats: streaks, a 26-week unlock heatmap and library totals">
   <img src="images/wishlist.png" width="240" alt="Library: the wishlist filter and import from RetroAchievements">
+  <img src="images/unplayed.png" width="240" alt="Library: unplayed Zelda games on seven systems">
+  <img src="images/systems.png" width="240" alt="Checklist of systems for the Unplayed filter">
 </p>
 
 <img src="images/share-card.png" width="480" style="max-width: 100%" alt="Share card for an unlocked achievement in Sonic Jam">

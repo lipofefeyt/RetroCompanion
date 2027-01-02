@@ -18,6 +18,8 @@ affiliated with RetroAchievements.
   <img src="docs/images/game-details.png" width="200" alt="Game details: unlocked achievements sorted by date, with rarity and share buttons">
   <img src="docs/images/stats.png" width="200" alt="Stats: streaks, a 26-week unlock heatmap and library totals">
   <img src="docs/images/wishlist.png" width="200" alt="Library: the wishlist filter and import from RetroAchievements">
+  <img src="docs/images/unplayed.png" width="200" alt="Library: unplayed Zelda games on seven systems">
+  <img src="docs/images/systems.png" width="200" alt="Checklist of systems for the Unplayed filter">
 </p>
 
 Share an earned achievement as an image:
