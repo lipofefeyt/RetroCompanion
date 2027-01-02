@@ -3,7 +3,7 @@
 All notable changes to RetroCompanion. The full release notes, with download links, are on the
 [GitHub releases page](https://github.com/lipofefeyt/RetroCompanion/releases).
 
-## Unreleased
+## 1.2.0
 
 ### Added
 - About 40 systems in the Unplayed filter, including NES, SNES, Mega Drive, PlayStation and Arcade.
